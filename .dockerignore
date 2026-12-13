@@ -1,0 +1,65 @@
+# Git
+.git
+.gitignore
+
+# Python environments
+.venv*
+venv/
+env/
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Application data
+.leia-data/
+.leia-debug/
+data/
+results/
+outputs/
+
+# Local models and caches
+.cache/
+models/
+pretrained_models/
+*.onnx
+*.pt
+*.pth
+*.ckpt
+
+# Audio recordings
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Archives and documentation
+*.zip
+*.tar.gz
+*.pptx
+
+# Development artifacts
+.ipynb_checkpoints/
+
+# Frozen dependencies
+requirements.lock.txt
