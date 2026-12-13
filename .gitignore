@@ -12,3 +12,5 @@ enhance.log
 .vscode/
 .leia-debug/
 .leia-data/
+.streamlit/secrets.toml
+.env
