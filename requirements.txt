@@ -23,7 +23,7 @@ faster-whisper==1.1.1
 ctranslate2==4.6.0
 
 # Educational application, dashboards and configuration
-streamlit>=1.40,<1.46
+streamlit>=1.52.2
 pandas>=2,<3
 plotly>=5.24,<7
 pyarrow==19.0.1

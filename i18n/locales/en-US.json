@@ -207,5 +207,14 @@
   "ui.minha_turma.9475a8b5": "📊 My class",
   "ui.evolucao_do_aluno.0184769e": "📈 Student progress",
   "ui.analise_das_atividades.d74fdbbd": "📚 Activity analysis",
-  "ui.leia_sergipe_espaco_pedagogico": "LêIA Sergipe | Teaching workspace"
+  "ui.leia_sergipe_espaco_pedagogico": "LêIA Sergipe | Teaching workspace",
+
+  "auth.welcome": "Welcome to Voice Analytics",
+  "auth.description": "Sign in to monitor your students' reading development.",
+  "auth.sign_in": "Sign in",
+  "auth.sign_out": "Sign out",
+  "auth.secure_access": "Secure access with institutional authentication.",
+  "auth.authenticated_user": "Authenticated user",
+  "auth.local_mode": "Local environment without authentication. Use fictional data only.",
+  "auth.error": "Your authentication could not be validated."
 }

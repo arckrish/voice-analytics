@@ -1,7 +1,7 @@
 FROM registry.access.redhat.com/ubi9/python-314:9.9-1796922603
 
 LABEL name="voice-analytics" \
-      version="5.2" \
+      version="6.0" \
       description="AI-powered reading assessment platform"
 
 # ---------------------------------------------------------
@@ -38,7 +38,7 @@ ENV LEIA_AI_PYTHON=/opt/app-root/venv-311/bin/python \
     LEIA_DATA_DIR=/data/voice-analytics \
     LEIA_TIMEZONE=America/Maceio \
     LEIA_DEFAULT_LANGUAGE=pt-BR \
-    LEIA_AUTH_MODE=local
+    LEIA_AUTH_MODE=oidc
 
 # ---------------------------------------------------------
 # AI model caches

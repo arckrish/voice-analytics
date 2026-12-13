@@ -207,5 +207,14 @@
   "📊 Minha turma": "ui.minha_turma.9475a8b5",
   "📈 Evolução do aluno": "ui.evolucao_do_aluno.0184769e",
   "📚 Análise das atividades": "ui.analise_das_atividades.d74fdbbd",
-  "LêIA Sergipe | Espaço pedagógico": "ui.leia_sergipe_espaco_pedagogico"
+  "LêIA Sergipe | Espaço pedagógico": "ui.leia_sergipe_espaco_pedagogico",
+
+  "auth.welcome": "auth.welcome",
+  "auth.description": "auth.description",
+  "auth.sign_in": "auth.sign_in",
+  "auth.sign_out": "auth.sign_out",
+  "auth.secure_access": "auth.secure_access",
+  "auth.authenticated_user": "auth.authenticated_user",
+  "auth.local_mode": "auth.local_mode",
+  "auth.error": "auth.error"
 }
