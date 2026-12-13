@@ -1,0 +1,30 @@
+# Leia / Voice Analytics - MVP 5.2
+# Python 3.11, Linux x86_64, CPU
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Numerical computing and audio processing
+numpy==1.26.4
+scipy==1.11.4
+soundfile==0.12.1
+librosa==0.10.2.post1
+praat-parselmouth==0.4.3
+matplotlib==3.8.4
+
+# Noise reduction and neural voice activity detection
+packaging==23.0
+deepfilternet==0.5.6
+torch==2.0.1+cpu
+torchaudio==2.0.2+cpu
+silero-vad==5.1.2
+onnxruntime==1.20.1
+
+# Automatic speech recognition
+faster-whisper==1.1.1
+ctranslate2==4.6.0
+
+# Educational application, dashboards and configuration
+streamlit>=1.40,<1.46
+pandas>=2,<3
+plotly>=5.24,<7
+pyarrow==19.0.1
+python-dotenv>=1,<2
