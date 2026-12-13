@@ -3,6 +3,9 @@ import os, sys, subprocess, tempfile, json
 from pathlib import Path
 import io, soundfile as sf
 from contextlib import nullcontext
+import logging
+
+logger = logging.getLogger(__name__)
 
 ROOT=Path(__file__).resolve().parents[1]
 def analyze(audio,text):
@@ -17,6 +20,7 @@ def analyze(audio,text):
     debug_dir = os.getenv('LEIA_DEBUG_DIR')
 
     if debug_dir:
+        logger.info("Debug mode enabled. Using debug directory: %s", debug_dir)
         base = Path(debug_dir).expanduser().resolve()
         base.mkdir(parents=True, exist_ok=True)
 
@@ -33,9 +37,14 @@ def analyze(audio,text):
                 subprocess.run([py,*map(str,args)],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=1800,env={**os.environ,'MPLBACKEND':'Agg'})
         for model in ('small','large-v2'):
             a=p/'asr'/model; g=p/'g2p'/model; m=p/'mfa'/model
+            
+            logger.info("Running ASR and G2P for model: %s", model)
             run('main.py',wav,'--asr','--asr-model',model,'--asr-device','cpu','--asr-compute-type','int8','--asr-cpu-threads','4','--reference-file',ref,'--output',a)
+
+            logger.info("Running G2P analysis")
             run('analyze_g2p.py',a,'--output',g)
 
+            logger.info("Setting alignment arguments for MFA")
             alignment_args = [
                 'analyze_alignment.py',
                 a,
@@ -58,7 +67,9 @@ def analyze(audio,text):
                     g2p_model
                 ])
 
+            logger.info("Running alignment analysis")
             run(*alignment_args)
-            
+            logger.info("Alignment analysis completed")
         run('analyze_education.py','--asr',p/'asr','--g2p',p/'g2p','--mfa',p/'mfa','--audio',wav,'--output',p/'education')
         return json.loads((p/'education/educational_report.json').read_text())
+    

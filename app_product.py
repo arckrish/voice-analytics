@@ -1,4 +1,5 @@
 
+import logging
 import os
 import streamlit as st
 
@@ -19,8 +20,12 @@ from ui.pages import (
     login
 )
 
+from config.logging_config import configure_logging
 
 load_dotenv()
+configure_logging()
+
+logger = logging.getLogger(__name__)
 
 st.set_page_config(
     page_title="Voice Analytics",

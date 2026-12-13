@@ -2,6 +2,9 @@ from i18n import tr
 import streamlit as st
 from ui.components import choose,active
 from product.pipeline import analyze
+import logging
+
+logger = logging.getLogger(__name__)
 
 def render(db):
     classes=db.rows('classes'); students=active(db.rows('students')); activities=active(db.rows('activities')); st.title(tr('ui.nova_avaliacao_de_leitura')); c=choose(tr('ui.turma'),classes,key='new-class'); s=choose(tr('ui.aluno'),[s for s in students if s['class_id']==c['id']],key='new-student'); a=choose(tr('ui.atividade'),activities,'title',key='new-activity'); st.write(a['text'])
@@ -14,4 +17,6 @@ def render(db):
                 r=analyze(raw,a['text'])
                 db.save(s['id'],a['id'],r,raw)
             st.success(tr('ui.avaliacao_salva_acesse_revisar_leitura'))
-        except Exception: st.error(tr('ui.nao_foi_possivel_analisar_esta_gravacao_confira_a_quali'))
+        except Exception: 
+            st.error(tr('ui.nao_foi_possivel_analisar_esta_gravacao_confira_a_quali'))
+            logger.exception("Error analyzing reading evaluation")
