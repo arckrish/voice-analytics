@@ -1,10 +1,10 @@
-# Desenvolvimento e interfaces técnicas
+# Development and technical interfaces
 
-[Voltar ao README](../README.md)
+[Back to README](../README.md)
 
-## Execução das ferramentas CLI
+## Running CLI tools
 
-Ative o virtualenv Python 3.11 e configure o wrapper MFA. Utilize gravações sintéticas ou autorizadas. A CLI permite reproduzir as etapas sem Streamlit. Os diretórios de saída G2P/MFA devem ser separados e novos. Exemplo Bash a partir da raiz, com `sample.wav` e `reference.txt` preparados pelo desenvolvedor:
+Activate the Python 3.11 virtual environment and configure the MFA wrapper. Use synthetic or authorized recordings. The CLI reproduces the stages without Streamlit. G2P/MFA output directories must be separate and new. Bash example from the repository root, with developer-prepared `sample.wav` and `reference.txt`:
 
 ```bash
 export MPLBACKEND=Agg
@@ -23,24 +23,24 @@ python analyze_education.py --asr "$OUT/asr" --g2p "$OUT/g2p" \
   --mfa "$OUT/mfa" --audio sample.wav --output "$OUT/education"
 ```
 
-Confira `--help` de cada script na branch atual; a revisão com geração de dicionário OOV pode expor opções adicionais. Para explorar redução de ruído, execute `python main.py sample.wav --denoise --output results/denoise-experiment` em diretório separado. Não substitua o áudio original pelo aprimorado para a avaliação pedagógica sem nova validação.
+Check `--help` for each script on the current branch; the revision supporting OOV dictionary generation may expose additional options. To explore noise reduction, run `python main.py sample.wav --denoise --output results/denoise-experiment` in a separate directory. Do not replace original audio with enhanced audio for educational assessment without renewed validation.
 
-## Artefatos técnicos
+## Technical artifacts
 
-| Etapa | Saída principal |
+| Stage | Main output |
 |---|---|
-| ASR/acústica | `report.json`, `original/transcription.json`, `original/text_alignment.json`, gráficos e features |
-| G2P | `g2p_report.json` (candidatos IPA e diferenças textuais) |
-| MFA | `report.json`, `original/hypothesis/alignment.json`, `original/reference/alignment.json`, logs MFA |
-| Educação | `educational_report.json` (schema 4.0) |
+| ASR/acoustics | `report.json`, `original/transcription.json`, `original/text_alignment.json`, charts and features |
+| G2P | `g2p_report.json` (IPA candidates and textual differences) |
+| MFA | `report.json`, `original/hypothesis/alignment.json`, `original/reference/alignment.json`, MFA logs |
+| Education | `educational_report.json` (schema 4.0) |
 
-Os resultados podem incluir texto reconhecido, caminhos, intervalos e dados pessoais. Não versionar artefatos reais. O pipeline de produto usa diretórios temporários e remove-os ao sair; logs técnicos de falha podem não permanecer disponíveis. Para investigação, reproduza via CLI com áudio fictício e diretório persistente.
+Results may contain recognized text, paths, intervals and personal data. Do not commit real artifacts. The product pipeline uses temporary directories and removes them on exit; technical failure logs may not remain available. For investigation, reproduce via CLI with fictional audio and a persistent directory.
 
-## Contratos de dados
+## Data contracts
 
-Relatório educacional contém `schema_version`, `reference`, `reference_tokens`, `audio_sha256`, `duration_seconds`, `models`, `occurrences`, `pauses`, `behavior_candidates` e metadados de qualidade. Cada palavra é identificada por posição (`word-0`, `word-1` etc.), não apenas por texto. Inserções possuem IDs próprios. O relatório é evidência de máquina, e a revisão humana é armazenada separadamente.
+The educational report contains `schema_version`, `reference`, `reference_tokens`, `audio_sha256`, `duration_seconds`, `models`, `occurrences`, `pauses`, `behavior_candidates` and quality metadata. Each word is identified by position (`word-0`, `word-1`, etc.), not merely by text. Insertions have their own IDs. The report represents machine evidence; human review is stored separately.
 
-Exemplo ilustrativo de revisão:
+Illustrative review:
 
 ```json
 {
@@ -50,9 +50,9 @@ Exemplo ilustrativo de revisão:
 }
 ```
 
-Estados: `pending`, `correct`, `divergence`, `uncertain`. Divergência requer texto observado ou marcador de omissão. A revisão é gravada como conjunto de decisões; não há trilha de auditoria imutável de cada alteração nesta versão.
+States: `pending`, `correct`, `divergence`, `uncertain`. A discrepancy requires observed text or the omission marker. Review is stored as a set of decisions; this version has no immutable audit trail of every change.
 
-## Persistência
+## Persistence
 
 ```mermaid
 erDiagram
@@ -82,12 +82,12 @@ erDiagram
       string review }
 ```
 
-O arquivo SQLite existente chama-se `leia.sqlite3` por compatibilidade técnica. Cada avaliação possui `<id>/audio.wav` sob `LEIA_DATA_DIR`. Não renomeie o banco ou altere o esquema sem migração. Datas são UTC no armazenamento e convertidas para o fuso de exibição. O SHA-256 permite detectar incompatibilidade entre áudio e relatório, não anonimizar a voz. A escrita do WAV e do banco não é uma transação atômica conjunta; monitore arquivos órfãos após falhas.
+The existing SQLite file is named `leia.sqlite3` for technical compatibility. Each assessment has `<id>/audio.wav` under `LEIA_DATA_DIR`. Do not rename the database or change its schema without migration. Dates are stored in UTC and converted to the display time zone. SHA-256 detects audio/report mismatches; it does not anonymize voices. WAV and database writes are not a single atomic transaction; monitor orphaned files after failures.
 
-## Internacionalização
+## Internationalization
 
-`i18n/locales/{pt-BR,en-US,es-ES}.json` mantém catálogos. `tr(chave,*args)` usa idioma da sessão; `translate(chave,idioma,*args)` funciona sem Streamlit. `source_keys.json` mapeia mensagens legadas e categorias estáveis. Preserve chaves e parâmetros posicionais em todos os idiomas. Reinicie o servidor após editar catálogos (cache em memória). Não traduza dados cadastrados, estados internos, nomes de tabelas ou o marcador de omissão persistido. Não há Babel nem tradução do áudio.
+`i18n/locales/{pt-BR,en-US,es-ES}.json` contains catalogs. `tr(key,*args)` uses the session language; `translate(key,language,*args)` works without Streamlit (the argument names here are illustrative). `source_keys.json` maps legacy messages and stable categories. Preserve keys and positional parameters across languages. Restart the server after editing catalogs (in-memory cache). Do not translate stored data, internal states, table names or the persisted omission marker. There is no Babel or audio translation.
 
-## Alterações e revisão de código
+## Changes and code review
 
-Separe mudanças no motor, UI e infraestrutura. Preserve a semântica das métricas e execute regressão antes de alterar modelos, normalização ou parâmetros. Documente versões efetivas de modelos, dependências, hardware e parâmetros de execução. Não introduza novos indicadores sem definir denominadores, população, limites e comportamento quando faltam dados. Não altere o nome de variáveis técnicas existentes sem migração coordenada.
+Separate engine, UI and infrastructure changes. Preserve metric semantics and run regression tests before changing models, normalization or parameters. Document actual model versions, dependencies, hardware and runtime parameters. Do not introduce indicators without defining denominators, population, limitations and missing-data behavior. Do not rename existing technical variables without coordinated migration.

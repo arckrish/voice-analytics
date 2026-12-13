@@ -1,31 +1,31 @@
-# Segurança, privacidade e limites de uso
+# Security, privacy and usage limitations
 
-[Voltar ao README](../README.md)
+[Back to README](../README.md)
 
-## Estado atual
+## Current status
 
-O modo `local` utiliza uma identidade lógica fixa, compartilhada entre sessões. Não é autenticação, nem isolamento real entre professores. A configuração institucional ainda não está implementada; valores de autenticação não suportados falham de forma fechada na implementação de referência. Não publique a aplicação em rede aberta e não utilize dados reais de estudantes sem controles institucionais adequados.
+`local` mode uses a fixed logical identity shared across sessions. It is not authentication or genuine isolation between teachers. Institutional configuration is not yet implemented; unsupported authentication values fail closed in the reference implementation. Do not publish the application on an open network or use real student data without appropriate institutional controls.
 
-## Dados tratados
+## Data processed
 
-Nomes, vínculos escolares, textos, gravações de voz, transcrições, observações pedagógicas e datas. A voz e as observações podem identificar estudantes. Hash de áudio não anonimiza a gravação. Não há criptografia em repouso, anonimização, trilha de auditoria completa ou política de retenção automatizada demonstradas na implementação atual.
+Names, school relationships, texts, voice recordings, transcripts, educational observations and dates. Voices and observations may identify students. Audio hashes do not anonymize recordings. Encryption at rest, anonymization, comprehensive audit trails and automated retention policies have not been demonstrated in the current implementation.
 
-## Controles necessários antes de piloto institucional
+## Controls required before an institutional pilot
 
-- Definir finalidade, base legal, transparência e responsabilidades com a instituição e encarregado de dados, considerando LGPD e melhor interesse de crianças e adolescentes.
-- Minimizar dados, restringir acesso por perfil e turma, implementar autenticação institucional e autorização efetiva.
-- Usar HTTPS confiável, proteger PVCs, backups e relatórios exportados; definir retenção e descarte incluindo cópias.
-- Não incluir gravações, bancos, credenciais ou logs identificáveis no Git, imagens ou registries.
-- Validar segurança de dependências e modelos, fixar versões e checksums, gerar SBOM e verificar vulnerabilidades antes da publicação.
-- Testar execução sem root, UID arbitrário, permissões mínimas e limites de recursos; evitar modo privilegiado.
-- Definir procedimento de atendimento a direitos dos titulares, incidentes e exclusão efetiva. Arquivamento funcional não é exclusão de dados pessoais.
+- Define purpose, legal basis, transparency and responsibilities with the institution and data protection officer, considering Brazil's LGPD and the best interests of children and adolescents.
+- Minimize data, restrict access by role and class, implement institutional authentication and effective authorization.
+- Use trusted HTTPS, protect PVCs, backups and exported reports; define retention and disposal including copies.
+- Do not include recordings, databases, credentials or identifiable logs in Git, images or registries.
+- Validate dependency and model security, pin versions and checksums, generate an SBOM and scan vulnerabilities before publication.
+- Test non-root execution, arbitrary UIDs, least privilege and resource limits; avoid privileged mode.
+- Define procedures for data subject rights, incidents and effective deletion. Functional archiving is not personal data deletion.
 
-A lista é orientação de engenharia, não parecer jurídico nem declaração de conformidade. A instituição deve avaliar requisitos aplicáveis.
+This list is engineering guidance, not a legal opinion or compliance declaration. The institution must assess applicable requirements.
 
-## Limites pedagógicos e vieses
+## Educational limitations and bias
 
-Modelos ASR e alinhamento podem falhar com sotaques, idades, ruído e variações de fala. A revisão humana é indispensável, e a ausência de divergência detectada não prova competência. Não use resultados para diagnóstico, punição, ranking ou decisões automatizadas de alto impacto. Valide a ferramenta com profissionais e amostras representativas antes de adoção ampla.
+ASR and alignment models may fail with accents, ages, noise and speech variation. Human review is essential, and absence of detected discrepancies does not prove competence. Do not use results for diagnosis, punishment, ranking or high-impact automated decisions. Validate the tool with professionals and representative samples before broad adoption.
 
-## Rede e dependências
+## Network and dependencies
 
-O processamento de referência ocorre no ambiente da aplicação; não há API externa de LLM no pipeline. Downloads de pacotes e modelos requerem rede e envolvem fornecedores externos. Não afirme operação totalmente offline até testar com todos os modelos em cache. Se futuramente integrar agentes ou serviços externos, revise finalidade, autorização, minimização, transferência de dados e risco de exposição antes de enviar qualquer informação de estudante.
+Reference processing takes place within the application environment; no external LLM API is used in the pipeline. Package and model downloads require network access and involve external providers. Do not claim fully offline operation until tested with all models cached. If agents or external services are integrated later, review purpose, authorization, minimization, data transfer and exposure risks before sending student information.

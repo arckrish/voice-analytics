@@ -1,99 +1,99 @@
-# Arquitetura
+# Architecture
 
-[Voltar ao README](../README.md)
+[Back to README](../README.md)
 
-## Responsabilidades e limites
+## Responsibilities and limitations
 
-Voice Analytics transforma uma gravação de leitura de um texto conhecido em evidências para revisão pedagógica. O sistema não determina sozinho se uma criança pronunciou corretamente um fonema. O professor escuta, interpreta e confirma as ocorrências. A interface esconde detalhes técnicos que não ajudam a decisão pedagógica.
+Voice Analytics transforms a recording of a known reading passage into evidence for educational review. It does not independently determine whether a child pronounced a phoneme correctly. The teacher listens, interprets and confirms occurrences. The interface hides technical details that do not support educational decisions.
 
 ```mermaid
 sequenceDiagram
-    actor P as Professor
+    actor P as Teacher
     participant UI as Streamlit
-    participant O as Pipeline Python 3.11
+    participant O as Python 3.11 pipeline
     participant ASR as Whisper
     participant G as eSpeak NG
     participant M as MFA / Python 3.14
-    participant E as Motor pedagógico
+    participant E as Educational engine
     participant S as SQLite + WAV
-    P->>UI: Seleciona atividade e envia WAV
-    UI->>O: Áudio e referência
-    loop small e large-v2
-        O->>ASR: Transcrição sem prompt de referência
-        ASR-->>O: Texto e timestamps estimados
-        O->>G: Texto esperado e hipótese
-        G-->>O: Candidatos fonéticos
-        O->>M: Áudio e textos para alinhamento
-        M-->>O: Intervalos de palavras e fonemas
+    P->>UI: Select activity and submit WAV
+    UI->>O: Audio and reference
+    loop small and large-v2
+        O->>ASR: Transcribe without reference prompt
+        ASR-->>O: Text and estimated timestamps
+        O->>G: Expected text and hypothesis
+        G-->>O: Phonetic candidates
+        O->>M: Audio and texts for alignment
+        M-->>O: Word and phoneme intervals
     end
-    O->>E: Evidências e VAD
-    E-->>UI: Relatório de candidatos
-    UI->>S: Salva relatório e áudio original
-    P->>UI: Escuta e confirma decisões
-    UI->>S: Persiste revisão
-    S-->>UI: Indicadores e histórico
+    O->>E: Evidence and VAD
+    E-->>UI: Candidate report
+    UI->>S: Save report and original audio
+    P->>UI: Listen and confirm decisions
+    UI->>S: Persist review
+    S-->>UI: Metrics and history
 ```
 
-## Componentes de IA e processamento
+## AI and processing components
 
-| Componente | Tipo | Papel |
+| Component | Type | Role |
 |---|---|---|
-| Silero VAD | Modelo neural | Detectar regiões de fala e apoiar validação temporal |
-| Whisper small / large-v2 | Modelos neurais ASR | Transcrever independentemente em português |
-| Faster-Whisper / CTranslate2 | Runtime de inferência | Executar ASR em CPU int8, quatro threads por chamada |
-| DeepFilterNet | Modelo neural | Redução de ruído opcional na CLI experimental |
-| MFA / Kaldi | Modelo acústico e alinhamento forçado | Estimar intervalos condicionados ao texto informado |
-| eSpeak NG | Motor G2P baseado em regras | Converter palavras em candidatos IPA; não escuta áudio |
-| Librosa, SciPy, NumPy, Praat | Processamento de sinais | RMS, pitch, espectro, MFCC, formantes e características vocais |
-| Motor educacional | Regras determinísticas | Consolidar evidências, candidatos e métricas revisadas |
-| Streamlit / Plotly | Aplicação | Formulários, revisão, gráficos e relatórios |
+| Silero VAD | Neural model | Detect speech regions and support temporal validation |
+| Whisper small / large-v2 | Neural ASR models | Independently transcribe Portuguese speech |
+| Faster-Whisper / CTranslate2 | Inference runtime | Run CPU int8 ASR with four threads per call |
+| DeepFilterNet | Neural model | Optional noise reduction in experimental CLI |
+| MFA / Kaldi | Acoustic model and forced alignment | Estimate intervals conditioned on supplied text |
+| eSpeak NG | Rule-based G2P engine | Convert words into IPA candidates; does not listen to audio |
+| Librosa, SciPy, NumPy, Praat | Signal processing | RMS, pitch, spectrum, MFCC, formants and voice features |
+| Educational engine | Deterministic rules | Consolidate evidence, candidates and reviewed metrics |
+| Streamlit / Plotly | Application | Forms, review, charts and reports |
 
-## Fluxo de áudio
+## Audio workflow
 
-1. Validar WAV, duração positiva até 180 s e tamanho até 50 MiB.
-2. Carregar e normalizar a representação do sinal para análise mono a 16 kHz, preservando a gravação original.
-3. Extrair características acústicas e temporais; comparar VAD por energia e neural na ferramenta técnica.
-4. Transcrever com os dois modelos, idioma `pt`, timestamps por palavra, sem prompt com o texto esperado. O texto de referência entra na comparação posterior.
-5. Normalizar texto e alinhar sequências para localizar igualdade, substituição, omissão e inserção.
-6. Executar G2P e MFA; a hipótese e a referência são alinhadas separadamente. A cobertura do dicionário deve ser verificada; G2P do MFA para palavras fora do vocabulário é diferente do eSpeak NG.
-7. Consolidar o relatório, verificando hash, duração e compatibilidade das sequências. Se a localização MFA não for confiável, usar timestamp ASR apenas com correspondência e qualidade temporal verificadas; caso contrário não apresentar trecho como seguro.
-8. Salvar áudio e relatório; registrar decisões humanas e gerar agregações.
+1. Validate WAV, positive duration up to 180 seconds and size up to 50 MiB.
+2. Load and normalize the signal representation for mono 16 kHz analysis, preserving original recording.
+3. Extract acoustic and temporal features; compare energy-based and neural VAD in the technical tool.
+4. Transcribe with both models, language `pt`, word timestamps and no expected-text prompt. Reference text is used in subsequent comparison.
+5. Normalize text and align sequences to identify matches, substitutions, omissions and insertions.
+6. Run G2P and MFA; align hypothesis and reference separately. Verify dictionary coverage; MFA G2P for out-of-vocabulary words differs from eSpeak NG.
+7. Consolidate the report, checking hash, duration and sequence compatibility. If MFA localization is unreliable, use ASR timestamps only with verified correspondence and temporal quality; otherwise do not present an excerpt as reliable.
+8. Save audio and report; record human decisions and generate aggregates.
 
-O pipeline de produto executa `main.py` sem `--denoise`. A redução de ruído é uma opção experimental, não uma etapa obrigatória da avaliação. O motor de referência utiliza o áudio original. Não há reconhecimento independente de fonemas nem prova de que um alinhamento correto implique pronúncia correta.
+The product pipeline runs `main.py` without `--denoise`. Noise reduction is experimental, not mandatory for assessment. The reference engine uses original audio. There is no independent phoneme recognition, and correct alignment does not prove correct pronunciation.
 
-## Organização lógica do código
+## Logical code organization
 
-| Caminho | Responsabilidade |
+| Path | Responsibility |
 |---|---|
-| `app_product.py` | Inicialização, configuração e navegação do produto |
-| `main.py` | CLI de análise acústica e ASR |
-| `analyze_g2p.py`, `analyze_alignment.py`, `analyze_education.py` | Etapas linguística, temporal e educacional |
-| `audio/`, `analysis/`, `config/` | Entrada, VAD, sinal e parâmetros |
-| `linguistic/` | ASR, normalização, comparação e alinhamento |
-| `educational/engine.py` | Consolidação e métricas confirmadas |
-| `product/` | Orquestração, persistência, identidade e agregações |
-| `ui/pages/`, `ui/` | Telas, navegação, componentes e gráficos |
-| `i18n/` | Catálogos e tradução |
-| `reporting/`, `visualization/` | Artefatos técnicos e gráficos exploratórios |
-| `tests/` | Testes automatizados |
+| `app_product.py` | Product initialization, configuration and navigation |
+| `main.py` | Acoustic analysis and ASR CLI |
+| `analyze_g2p.py`, `analyze_alignment.py`, `analyze_education.py` | Linguistic, temporal and educational stages |
+| `audio/`, `analysis/`, `config/` | Input, VAD, signal and parameters |
+| `linguistic/` | ASR, normalization, comparison and alignment |
+| `educational/engine.py` | Consolidation and confirmed metrics |
+| `product/` | Orchestration, persistence, identity and aggregates |
+| `ui/pages/`, `ui/` | Screens, navigation, components and charts |
+| `i18n/` | Catalogs and translation |
+| `reporting/`, `visualization/` | Technical artifacts and exploratory charts |
+| `tests/` | Automated tests |
 
-## Implantação
+## Deployment
 
 ```mermaid
 flowchart TB
-    B[Navegador / microfone] -->|HTTP localhost ou HTTPS| S
-    subgraph UBI9[Container UBI9]
+    B[Browser / microphone] -->|HTTP localhost or HTTPS| S
+    subgraph UBI9[UBI9 container]
       S[Streamlit / Python 3.11] -->|subprocess| M[MFA / Conda Python 3.14]
       S -->|CLI| G[eSpeak NG]
-      S --> C[Cache de modelos]
-      S --> D[SQLite e WAV]
+      S --> C[Model cache]
+      S --> D[SQLite and WAV]
     end
-    C --> V1[(Volume cache)]
-    D --> V2[(Volume dados)]
+    C --> V1[(Cache volume)]
+    D --> V2[(Data volume)]
 ```
 
-Um container é suficiente para a etapa atual. Dois interpretadores não conflitam quando a comunicação usa CLI e arquivos. O ambiente Conda tem dependências nativas próprias; evite misturar `PYTHONPATH`, `PYTHONHOME` e `LD_LIBRARY_PATH`. Escala independente do MFA e serviço de inferência são evoluções possíveis, não requisitos atuais.
+One container is sufficient at this stage. Two interpreters do not conflict when communication uses CLI and files. Conda has its own native dependencies; avoid mixing `PYTHONPATH`, `PYTHONHOME` and `LD_LIBRARY_PATH`. Independent MFA scaling and an inference service are possible future developments, not current requirements.
 
-## Persistência e ciclo de vida
+## Persistence and lifecycle
 
-As tabelas `classes`, `students`, `activities`, `evaluations` mantêm vínculos e identidade lógica do proprietário. O banco contém relatório e revisão JSON; a gravação fica em um subdiretório por avaliação. A identidade local é compartilhada e não constitui autenticação. A exclusão de aluno ou atividade com histórico arquiva o registro; não equivale a apagar dados pessoais. Consulte [segurança](security.md).
+The `classes`, `students`, `activities`, `evaluations` tables maintain relationships and logical owner identity. The database contains JSON reports and reviews; recordings are stored in per-assessment subdirectories. Local identity is shared and is not authentication. Deleting a student or activity with history archives the record; this does not erase personal data. See [security](security.md).

@@ -1,55 +1,55 @@
 # Voice Analytics
 
-Plataforma experimental de apoio à avaliação da leitura oral em português brasileiro. Combina reconhecimento de fala, processamento acústico, alinhamento temporal e revisão humana para apoiar professores e pedagogos no acompanhamento da alfabetização.
+An experimental platform supporting oral reading assessment in Brazilian Portuguese. It combines speech recognition, acoustic processing, temporal alignment and human review to help teachers and educational specialists monitor literacy development.
 
-**Estado:** referência funcional MVP 5.2, com containerização em UBI9. Não é instrumento de diagnóstico clínico, classificação automática de estudantes ou avaliação de compreensão textual. O modo local não possui autenticação institucional.
+**Status:** functional MVP 5.2 reference, containerized on UBI9. It is not a clinical diagnostic instrument, an automated student classification system or a reading comprehension assessment. Local mode has no institutional authentication.
 
-## Funcionalidades
+## Features
 
-- Cadastro de turmas, alunos e atividades de leitura; preservação do histórico por arquivamento.
-- Gravação pelo navegador ou envio de WAV (até 3 minutos e 50 MiB).
-- Análise por dois modelos Whisper, evidências temporais e candidatos a divergências.
-- Revisão pelo professor, reprodução de trechos e exportação de síntese em TXT.
-- Painéis de turma, evolução individual e análise de atividades.
-- Interface em português, inglês e espanhol; análise de fala em português.
+- Manage classes, students and reading activities; preserve history through archiving.
+- Record audio in the browser or upload WAV files (up to 3 minutes and 50 MiB).
+- Analyze recordings using two Whisper models, temporal evidence and candidate reading discrepancies.
+- Teacher review, playback of audio excerpts and TXT summary export.
+- Class, individual progress and activity analysis dashboards.
+- Portuguese, English and Spanish interface; speech analysis in Portuguese.
 
-## Arquitetura
+## Architecture
 
 ```mermaid
 flowchart LR
-    A[Professor / navegador] --> B[Streamlit]
-    B --> C[Pipeline Python 3.11]
+    A[Teacher / browser] --> B[Streamlit]
+    B --> C[Python 3.11 pipeline]
     C --> D[Librosa / Praat / Silero VAD]
-    C --> E[Whisper small e large-v2]
+    C --> E[Whisper small and large-v2]
     E --> F[eSpeak NG / G2P]
     E --> G[MFA / Conda Python 3.14]
-    D --> H[Motor pedagógico determinístico]
+    D --> H[Deterministic educational engine]
     F --> H
     G --> H
-    H --> I[Revisão humana]
-    I --> J[(SQLite e WAV)]
-    J --> K[Painéis Plotly]
+    H --> I[Human review]
+    I --> J[(SQLite and WAV)]
+    J --> K[Plotly dashboards]
     K --> A
 ```
 
-O DeepFilterNet integra a ferramenta experimental de redução de ruído, ativada explicitamente na CLI; o fluxo pedagógico de referência usa o áudio original. O MFA é chamado por subprocesso, não importado no Python da aplicação. Não há LLM ou agentes no fluxo atual.
+DeepFilterNet is part of the experimental noise reduction tool, explicitly enabled through the CLI; the reference educational workflow uses original audio. MFA is invoked as a subprocess rather than imported into the application Python environment. The current workflow uses no LLMs or agents.
 
-## Dependências essenciais
+## Essential dependencies
 
-| Camada | Tecnologia |
+| Layer | Technology |
 |---|---|
-| Sistema | Linux x86_64, Python 3.11, libsndfile, eSpeak NG 1.52.0, certificados CA |
-| IA | PyTorch 2.0.1 CPU, TorchAudio 2.0.2 CPU, Faster-Whisper 1.1.1, CTranslate2 4.6.0, Silero VAD 5.1.2, DeepFilterNet 0.5.6 |
-| Acústica | NumPy 1.26.4, SciPy 1.11.4, Librosa 0.10.2.post1, Praat-Parselmouth 0.4.3 |
-| Alinhamento | MFA 3.3.10, Conda separado com Python 3.14, modelos de português |
-| Aplicação | Streamlit, Plotly, Pandas, PyArrow 19.0.1, python-dotenv, SQLite |
+| System | Linux x86_64, Python 3.11, libsndfile, eSpeak NG 1.52.0, CA certificates |
+| AI | PyTorch 2.0.1 CPU, TorchAudio 2.0.2 CPU, Faster-Whisper 1.1.1, CTranslate2 4.6.0, Silero VAD 5.1.2, DeepFilterNet 0.5.6 |
+| Acoustics | NumPy 1.26.4, SciPy 1.11.4, Librosa 0.10.2.post1, Praat-Parselmouth 0.4.3 |
+| Alignment | MFA 3.3.10, separate Conda environment with Python 3.14, Portuguese models |
+| Application | Streamlit, Plotly, Pandas, PyArrow 19.0.1, python-dotenv, SQLite |
 | Container | `registry.access.redhat.com/ubi9/python-314:9.9-1796922603` |
 
-O `requirements.txt` consolidado é a referência das dependências Python. Não instale MFA nesse virtualenv. Consulte [instalação](docs/installation.md) para versões, configuração e dependências nativas.
+The consolidated `requirements.txt` is the reference for Python dependencies. Do not install MFA in this virtual environment. See [installation](docs/installation.md) for versions, configuration and native dependencies.
 
-## Início rápido — desenvolvimento local
+## Quick start — local development
 
-Na raiz do repositório, com Python 3.11 e as dependências de sistema instaladas:
+From the repository root, with Python 3.11 and system dependencies installed:
 
 ```bash
 python3.11 -m venv .venv
@@ -58,17 +58,17 @@ python -m pip install -r requirements.txt
 python -m pip check
 ```
 
-Instale o ambiente MFA e os três modelos conforme [instalação](docs/installation.md). Configure `LEIA_MFA` para um executável ou wrapper válido. O eSpeak NG precisa estar no PATH.
+Install the MFA environment and three models as described in [installation](docs/installation.md). Set `LEIA_MFA` to a valid executable or wrapper. eSpeak NG must be on PATH.
 
 ```bash
 python -m streamlit run app_product.py --server.address 127.0.0.1 --server.port 8501
 ```
 
-Acesse **http://localhost:8501** e permita o microfone. Crie uma turma, um aluno e uma atividade; grave ou envie um WAV, analise e revise a leitura.
+Open **http://localhost:8501** and allow microphone access. Create a class, student and activity; record or upload a WAV, analyze and review the reading.
 
-## Build e execução em container
+## Container build and execution
 
-O Dockerfile de referência mantém o WORKDIR herdado `/opt/app-root/src`, aplica `dnf upgrade --security` antes da instalação de RPMs, usa um virtualenv Python 3.11 e um ambiente Conda separado para MFA. O eSpeak NG é compilado de fonte quando não disponível nos repositórios UBI.
+The reference Dockerfile preserves the inherited WORKDIR `/opt/app-root/src`, applies `dnf upgrade --security` before installing RPMs, uses a Python 3.11 virtual environment and a separate Conda environment for MFA. eSpeak NG is built from source when unavailable in UBI repositories.
 
 ```bash
 podman build -f Dockerfile -t voice-analytics:5.2 .
@@ -82,33 +82,33 @@ podman run -d --name voice-analytics \
 podman logs -f voice-analytics
 ```
 
-Acesse http://localhost:8501, **não** http://0.0.0.0:8501. O endereço `0.0.0.0` é de escuta do servidor; não é um contexto seguro para captura de microfone no navegador. Para acesso remoto use HTTPS confiável ou túnel SSH. Não exponha o modo local publicamente.
+Open http://localhost:8501, **not** http://0.0.0.0:8501. `0.0.0.0` is the server bind address, not a secure browser context for microphone capture. For remote access, use trusted HTTPS or an SSH tunnel. Do not expose local mode publicly.
 
-Veja [containerização](docs/container.md) para build, wrapper, permissões, volumes, health check e OpenShift. Os comandos pressupõem o Dockerfile ajustado conforme esse guia.
+See [containerization](docs/container.md) for builds, wrappers, permissions, volumes, health checks and OpenShift. These commands assume the Dockerfile has been adjusted according to that guide.
 
-## Testes
+## Tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Além dos testes unitários, execute uma avaliação completa e confirme persistência, microfone e revisão. Veja [validação](docs/testing.md).
+In addition to unit tests, perform a complete assessment and verify persistence, microphone capture and review. See [validation](docs/testing.md).
 
-## Documentação
+## Documentation
 
-| Guia | Conteúdo |
+| Guide | Contents |
 |---|---|
-| [Arquitetura](docs/architecture.md) | Componentes, fluxo, IA e organização do código |
-| [Instalação e configuração](docs/installation.md) | Ambiente local, modelos, versões e variáveis |
-| [Containerização](docs/container.md) | UBI9, build, execução e OpenShift |
-| [Manual de funcionalidades](docs/user-guide.md) | Passo a passo para professores |
-| [Indicadores e interpretação](docs/metrics.md) | Fórmulas, denominadores e limitações |
-| [Desenvolvimento](docs/development.md) | CLI, contratos de dados e internacionalização |
-| [Testes e homologação](docs/testing.md) | Regressão, smoke tests e critérios de aceite |
-| [Operação e solução de problemas](docs/troubleshooting.md) | Diagnóstico, logs e recuperação |
-| [Segurança e privacidade](docs/security.md) | Dados de estudantes, limites e controles |
-| [Evolução](docs/roadmap.md) | Histórico e próximos passos |
+| [Architecture](docs/architecture.md) | Components, workflow, AI and code organization |
+| [Installation and configuration](docs/installation.md) | Local environment, models, versions and variables |
+| [Containerization](docs/container.md) | UBI9, build, execution and OpenShift |
+| [User guide](docs/user-guide.md) | Step-by-step instructions for teachers |
+| [Metrics and interpretation](docs/metrics.md) | Formulas, denominators and limitations |
+| [Development](docs/development.md) | CLI, data contracts and internationalization |
+| [Testing and acceptance](docs/testing.md) | Regression, smoke tests and acceptance criteria |
+| [Operations and troubleshooting](docs/troubleshooting.md) | Diagnosis, logs and recovery |
+| [Security and privacy](docs/security.md) | Student data, limitations and controls |
+| [Roadmap](docs/roadmap.md) | History and next steps |
 
-## Escopo desta documentação
+## Documentation scope
 
-Baseada nos patches de desenvolvimento até o MVP 5.2, requirements consolidado e decisões de containerização discutidas. A árvore final do repositório e o Dockerfile efetivamente executado não foram disponibilizados para inspeção; caminhos e comandos de container são a configuração de referência, não uma certificação do build. Os identificadores técnicos legados de configuração e persistência são mantidos para compatibilidade. Nenhum código ou banco é alterado por esta documentação.
+Based on development patches through MVP 5.2, consolidated requirements and agreed containerization decisions. The final repository tree and actual Dockerfile were not available for inspection; container paths and commands represent a reference configuration, not build certification. Legacy technical configuration and persistence identifiers are retained for compatibility. This documentation changes no code or database.

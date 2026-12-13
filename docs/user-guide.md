@@ -1,96 +1,98 @@
-# Manual de funcionalidades
+# User guide
 
-[Voltar ao README](../README.md)
+[Back to README](../README.md)
 
-## 1. Para quem é a ferramenta?
+## 1. Who is this tool for?
 
-Professores e pedagogos que acompanham leitura oral. O sistema ajuda a organizar avaliações, localizar trechos para escuta e acompanhar evidências confirmadas. Não substitui a observação docente, não mede compreensão e não diagnostica dificuldades clínicas.
+Teachers and educational specialists monitoring oral reading. The system helps organize assessments, locate excerpts for listening and track confirmed evidence. It does not replace teacher observation, measure comprehension or diagnose clinical difficulties.
 
-## 2. Primeiro acesso
+## 2. First access
 
-Abra http://localhost:8501 no ambiente local ou a URL HTTPS fornecida pela instituição. Autorize o microfone se desejar gravar. A tela inicial (Meu painel) apresenta turmas, alunos ativos, avaliações e pendências, com atalhos para avaliar, revisar e acompanhar. No modo experimental não existe login individual: use apenas dados fictícios ou ambiente controlado autorizado.
+Open http://localhost:8501 locally or the HTTPS URL supplied by your institution. Allow microphone access if recording. The home screen (My dashboard) displays classes, active students, assessments and pending reviews, with shortcuts to assess, review and monitor progress. Experimental mode has no individual login: use only fictional data or an authorized controlled environment.
 
-## 3. Turmas
+## 3. Classes
 
-Abra **Turmas**, expanda Novo cadastro, informe o nome (ex.: Turma A) e cadastre. Use Pesquisar para localizar registros. Abra uma turma para editar o nome ou excluir mediante confirmação. Turmas com alunos vinculados, inclusive arquivados, não podem ser excluídas.
+Open **Classes**, expand the new registration section, enter a name (e.g., Class A) and register it. Use search to locate records. Open a class to edit its name or delete it after confirmation. Classes with linked students, including archived students, cannot be deleted.
 
-## 4. Alunos
+## 4. Students
 
-Abra **Alunos**, informe nome e turma, e cadastre. É possível editar o nome e mudar a turma de alunos sem histórico. A transferência de alunos com avaliações é bloqueada para preservar o contexto histórico. A exclusão de aluno com histórico resulta em arquivamento; alunos arquivados não aparecem para novas avaliações e podem ser restaurados. Arquivar não apaga gravações.
+Open **Students**, enter name and class, and register. You can edit names and change classes for students without assessment history. Transfers of students with assessments are blocked to preserve historical context. Deleting a student with history archives the student; archived students are unavailable for new assessments and can be restored. Archiving does not erase recordings.
 
-## 5. Atividades
+## 5. Activities
 
-Abra **Atividades** e informe título, texto de leitura e grupo de atividades comparáveis. Exemplo fictício:
+Open **Activities** and enter a title, reading text and comparable activity group. Fictional example:
 
-| Campo | Exemplo |
+| Field | Example |
 |---|---|
-| Título | Leitura de frases — atividade 1 |
-| Texto | O gato dorme no tapete. A menina abre a janela. |
-| Grupo | Frases curtas — protocolo A |
+| Title | Sentence reading — activity 1 |
+| Text | O gato dorme no tapete. A menina abre a janela. |
+| Group | Short sentences — protocol A |
 
-O grupo identifica atividades com nível, condições e protocolo de aplicação comparáveis, definidos pelo professor. Não reúna textos muito diferentes apenas para produzir um gráfico. Atividades existentes não são editáveis nesta versão: crie outra atividade para alterar o texto. Excluir uma atividade com histórico a arquiva; restaure se necessário.
+The Portuguese sample means “The cat sleeps on the rug. The girl opens the window.” Keep the reading passage in Portuguese because speech analysis targets Brazilian Portuguese.
 
-## 6. Nova avaliação
+The group identifies activities with comparable level, conditions and administration protocol, defined by the teacher. Do not group very different texts merely to produce a chart. Existing activities cannot be edited in this version: create another activity to change the text. Deleting an activity with history archives it; restore if necessary.
 
-1. Abra **Nova avaliação**.
-2. Selecione turma, aluno ativo e atividade ativa. Confira o texto exibido.
-3. Escolha Enviar WAV ou Gravar agora. Use ambiente silencioso, distância confortável do microfone e uma única pessoa lendo.
-4. Para gravar, permita o acesso ao microfone, inicie a gravação, peça a leitura e finalize. Para upload, escolha WAV de até 3 minutos e 50 MiB.
-5. Escute a gravação quando o controle permitir; refaça se estiver inaudível ou contiver outra pessoa falando.
-6. Clique em Analisar leitura e aguarde. A primeira análise pode demorar mais devido ao carregamento dos modelos. Não envie repetidamente enquanto processa.
-7. Após a confirmação de salvamento, vá para Revisar leitura.
+## 6. New assessment
 
-A gravação é capturada pelo navegador, não pelo container. Se não funcionar em `http://0.0.0.0:8501`, acesse `http://localhost:8501`. Para acesso remoto use HTTPS confiável.
+1. Open **New assessment**.
+2. Select class, active student and active activity. Check the displayed text.
+3. Choose WAV upload or recording. Use a quiet environment, comfortable microphone distance and one reader only.
+4. To record, allow microphone access, start recording, ask the student to read and stop. To upload, select a WAV up to 3 minutes and 50 MiB.
+5. Listen to the recording when playback is available; repeat if inaudible or another person is speaking.
+6. Select the reading analysis action and wait. First analysis may take longer due to model loading. Do not submit repeatedly during processing.
+7. After saving is confirmed, go to reading review.
 
-## 7. Revisar leitura
+The browser captures audio, not the container. If recording fails at `http://0.0.0.0:8501`, open `http://localhost:8501`. For remote access, use trusted HTTPS.
 
-Filtre por turma, aluno, atividade e situação (todas, a revisar ou concluídas). Selecione a avaliação e escute a gravação completa. A tela mostra palavras do texto e possíveis palavras adicionais. A sinalização automática indica necessidade de conferência, não erro confirmado.
+## 7. Review reading
 
-| Símbolo | Significado |
+Filter by class, student, activity and status (all, pending review or completed). Select the assessment and listen to the full recording. The screen shows reference words and possible additional words. Automatic flags indicate a need to check, not confirmed errors.
+
+| Symbol | Meaning |
 |---|---|
-| ✓ | Sem divergência, confirmado |
-| ! | Divergência confirmada |
-| ? | Inconclusivo |
-| ⚑ | Pendente sinalizado pelo sistema |
-| ○ | Pendente sem sinalização |
+| ✓ | Confirmed without discrepancy |
+| ! | Confirmed discrepancy |
+| ? | Inconclusive |
+| ⚑ | Pending, flagged by system |
+| ○ | Pending, unflagged |
 
-Selecione uma palavra para ouvir o trecho, quando disponível. Se a localização for aproximada ou indisponível, escute o áudio completo. Escolha a decisão:
+Select a word to listen to its excerpt when available. If localization is approximate or unavailable, listen to the complete audio. Choose a decision:
 
-- **Sem divergência:** leitura considerada adequada pelo professor.
-- **Registrar divergência:** informe o que foi ouvido; se a palavra foi omitida, marque Palavra omitida. Confirme a divergência.
-- **Não consegui identificar:** mantenha inconclusivo quando a evidência não for suficiente.
-- **Voltar para pendente:** reabra a decisão para revisão posterior.
+- **No discrepancy:** reading considered appropriate by the teacher.
+- **Record discrepancy:** enter what was heard; if the word was omitted, select the omitted-word option. Confirm the discrepancy.
+- **Unable to identify:** keep inconclusive when evidence is insufficient.
+- **Return to pending:** reopen the decision for later review.
 
-Revise também as possíveis palavras adicionais. Confirme a divergência somente se a inserção realmente ocorreu; marque sem divergência se a sinalização não se sustentar. A barra de progresso inclui palavras do texto e ocorrências adicionais.
+Review possible additional words as well. Confirm a discrepancy only if the insertion actually occurred; mark no discrepancy if the flag is unsupported. The progress bar includes reference words and additional occurrences.
 
-Depois de ouvir a gravação completa, é possível confirmar em lote as palavras restantes **não sinalizadas e ainda pendentes**, marcando a declaração correspondente. Isso não confirma automaticamente itens sinalizados ou inconclusivos. Uma avaliação só fica concluída quando todos os itens necessários forem resolvidos. Se houver incerteza, não force uma decisão apenas para completar a barra.
+After listening to the full recording, you can bulk-confirm remaining **unflagged and still pending** words by selecting the corresponding declaration. This does not automatically confirm flagged or inconclusive items. An assessment is completed only when all required items are resolved. If uncertain, do not force a decision merely to complete the progress bar.
 
-A síntese mostra corretas, divergências, pendências, pausas estimadas e indicadores confirmados quando concluída. Use **Baixar síntese pedagógica** para obter um TXT. Proteja esse arquivo como dado pessoal. É possível reabrir decisões; isso pode retirar a avaliação dos indicadores de desempenho até nova conclusão.
+The summary shows correct words, discrepancies, pending items, estimated pauses and confirmed metrics when completed. Use the educational summary download action to obtain a TXT file. Protect this file as personal data. Decisions can be reopened; this may remove the assessment from performance metrics until completed again.
 
-## 8. Minha turma
+## 8. My class
 
-Selecione uma turma. O painel apresenta alunos ativos, cobertura de avaliação, pendências, alunos sem avaliação e sugestões de nova avaliação conforme intervalo configurável (1 a 365 dias, padrão 30). Cobertura considera avaliações existentes, inclusive ainda pendentes; não confunda com desempenho confirmado.
+Select a class. The dashboard shows active students, assessment coverage, pending reviews, students without assessments and suggestions for reassessment based on a configurable interval (1–365 days, default 30). Coverage includes existing assessments, even pending ones; do not confuse it with confirmed performance.
 
-Selecione o grupo de atividades comparáveis para visualizar precisão média, palavras corretas por minuto, evolução coletiva, mapa de dificuldades e mapa de atenção por aluno. A média atual usa a última avaliação concluída de cada aluno. A evolução compara primeira e última avaliação dos mesmos alunos com pelo menos duas gravações distintas. Ausência de evidência não é zero nem sinal de dificuldade.
+Select a comparable activity group to view mean accuracy, words correct per minute, collective progress, difficulty map and student attention map. Current mean uses each student's latest completed assessment. Progress compares first and last assessments of the same students with at least two distinct recordings. Absence of evidence is neither zero nor a sign of difficulty.
 
-Use o painel para planejar acompanhamento, não para ranking ou atribuição automática de notas.
+Use the dashboard to plan support, not for rankings or automatic grading.
 
-## 9. Evolução do aluno
+## 9. Student progress
 
-Selecione turma, aluno e grupo comparável. Veja última precisão, palavras corretas por minuto, quantidade de avaliações concluídas, evolução temporal, primeira versus última avaliação e relação entre velocidade e precisão. Consulte palavras para praticar, perfil de leitura, pausas e jornada de atividades. Sugestões são baseadas em regras e observações confirmadas; não são prescrições clínicas.
+Select class, student and comparable group. View latest accuracy, words correct per minute, completed assessment count, progress over time, first versus last assessment and relationship between speed and accuracy. Consult words to practice, reading profile, pauses and activity journey. Suggestions are based on rules and confirmed observations; they are not clinical prescriptions.
 
-Exemplo: se uma palavra apareceu em três oportunidades e houve uma divergência confirmada, a tabela pode apresentar 1/3. Observe contexto e quantidade de oportunidades antes de interpretar recorrência. Uma única leitura não estabelece um padrão.
+Example: if a word appeared in three opportunities and one discrepancy was confirmed, the table may show 1/3. Consider context and number of opportunities before interpreting recurrence. A single reading does not establish a pattern.
 
-## 10. Análise das atividades
+## 10. Activity analysis
 
-Selecione turma e atividade. O painel usa a última avaliação concluída compatível com o texto por aluno. O mapa de calor apresenta divergências por posição da palavra no texto normalizado; palavras repetidas em posições diferentes são tratadas separadamente. Verde significa nenhuma divergência registrada naquela base, não domínio garantido. A tabela indica quantos alunos apresentaram divergência em cada posição e a proporção correspondente.
+Select class and activity. The dashboard uses each student's latest completed assessment compatible with the text. The heatmap displays discrepancies by word position in normalized text; repeated words at different positions are treated separately. Green means no discrepancy recorded in that dataset, not guaranteed mastery. The table indicates how many students showed a discrepancy at each position and the corresponding proportion.
 
-Use essas informações para escolher trechos a retomar coletivamente. Uma dificuldade observada em vários alunos também pode refletir a complexidade do texto ou condições de aplicação.
+Use this information to select passages for collective practice. A difficulty observed across several students may also reflect text complexity or administration conditions.
 
-## 11. Idioma
+## 11. Language
 
-O seletor na barra lateral permite português, inglês e espanhol. A troca afeta rótulos, mensagens e gráficos, não traduz nomes, textos cadastrados ou a fala analisada. Datas, números e fuso mantêm a formatação existente. Salve formulários e decisões antes de trocar o idioma; a preferência vale para a sessão.
+The sidebar selector supports Portuguese, English and Spanish. Changing language affects labels, messages and charts; it does not translate names, registered texts or analyzed speech. Dates, numbers and time zone retain existing formatting. Save forms and decisions before changing language; the preference applies to the session.
 
-## 12. Rotina sugerida
+## 12. Suggested routine
 
-Prepare uma atividade adequada, aplique em condições comparáveis, revise todas as ocorrências, consulte os painéis, planeje uma intervenção e repita a avaliação quando pedagogicamente apropriado. Registre compreensão textual por uma atividade separada. Respeite variantes regionais, sotaques e o contexto do estudante. Consulte [indicadores](metrics.md) e [privacidade](security.md).
+Prepare an appropriate activity, administer under comparable conditions, review every occurrence, consult dashboards, plan an intervention and repeat assessment when educationally appropriate. Assess reading comprehension through a separate activity. Respect regional varieties, accents and student context. See [metrics](metrics.md) and [privacy](security.md).

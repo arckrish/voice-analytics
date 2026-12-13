@@ -1,43 +1,43 @@
-# Indicadores e interpretação
+# Metrics and interpretation
 
-[Voltar ao README](../README.md)
+[Back to README](../README.md)
 
-## Indicadores confirmados
+## Confirmed metrics
 
-Considere N palavras do texto normalizado, C palavras confirmadas sem divergência, D divergências confirmadas e T duração total da gravação em segundos. Pendências = N − C − D. A avaliação só entra nos painéis de desempenho quando não há pendências de palavras nem ocorrências adicionais não resolvidas.
+Let N be the number of words in normalized reference text, C the words confirmed without discrepancies, D confirmed discrepancies and T total recording duration in seconds. Pending = N − C − D. An assessment enters performance dashboards only when no reference words or additional occurrences remain unresolved.
 
-| Indicador | Cálculo / significado |
+| Metric | Calculation / meaning |
 |---|---|
-| Precisão | 100 × C/N (%) |
-| Palavras corretas por minuto (PCPM) | 60 × C/T; inclui silêncios iniciais e finais |
-| Divergências por 100 palavras | 100 × D/N |
-| Cobertura da turma | 100 × alunos ativos com avaliação / alunos ativos |
-| Progresso de revisão | itens resolvidos / (N + ocorrências adicionais) |
-| Precisão média da turma | média das precisões da última avaliação concluída por aluno no grupo |
-| Prevalência de categoria | alunos com ao menos uma ocorrência confirmada / alunos com revisão concluída na base |
-| Proporção por posição | alunos com divergência naquela posição / alunos com última avaliação compatível |
+| Accuracy | 100 × C/N (%) |
+| Words correct per minute (WCPM) | 60 × C/T; includes initial and final silence |
+| Discrepancies per 100 words | 100 × D/N |
+| Class coverage | 100 × active students with an assessment / active students |
+| Review progress | resolved items / (N + additional occurrences) |
+| Mean class accuracy | mean accuracy of each student's latest completed assessment in the group |
+| Category prevalence | students with at least one confirmed occurrence / students with completed review in the dataset |
+| Proportion by position | students with a discrepancy at that position / students with latest compatible assessment |
 
-Exemplo fictício: texto de 20 palavras, 18 corretas, 2 divergências, 30 segundos de gravação e nenhuma pendência adicional. Precisão = 90%; PCPM = 36; divergências por 100 palavras = 10. Se uma palavra ainda estiver pendente, não apresente precisão final. Inserções confirmadas não são subtraídas de C na fórmula de precisão atual; não confunda precisão com WER.
+Fictional example: 20-word text, 18 correct, 2 discrepancies, 30-second recording and no additional pending items. Accuracy = 90%; WCPM = 36; discrepancies per 100 words = 10. If a word is still pending, do not present final accuracy. Confirmed insertions are not subtracted from C in the current accuracy formula; do not confuse accuracy with WER.
 
-## Métricas técnicas versus pedagógicas
+## Technical versus educational metrics
 
-ASR produz hipóteses e probabilidades não calibradas para confiança fonética. A concordância entre modelos não confirma a leitura. WER, quando usado na análise técnica, é (substituições + omissões + inserções)/N e pode ultrapassar 100%. Não é a precisão confirmada pelo professor. Métricas acústicas como pitch, jitter, shimmer, HNR, formantes e MFCC são exploratórias e não devem gerar rótulos clínicos ou notas.
+ASR produces hypotheses and probabilities not calibrated for phonetic confidence. Model agreement does not confirm reading. WER, when used in technical analysis, is (substitutions + omissions + insertions)/N and may exceed 100%. It is not teacher-confirmed accuracy. Acoustic metrics such as pitch, jitter, shimmer, HNR, formants and MFCC are exploratory and must not generate clinical labels or grades.
 
-## Comparações
+## Comparisons
 
-- Somente avaliações concluídas, agrupadas pelo protocolo definido pelo professor.
-- Gravações duplicadas do mesmo aluno são deduplicadas por SHA-256 nas agregações confirmadas, mantendo a mais recente dentro da seleção.
-- Evolução coletiva usa os mesmos alunos com duas ou mais avaliações distintas; não compara turmas com composição diferente.
-- Diferença de precisão é expressa em pontos percentuais: 80% para 90% = +10 p.p.
-- A tabela de vocabulário usa ocorrências confirmadas da leitura observada e oportunidades da palavra no texto.
-- O perfil individual contém dimensões sobrepostas (corretas, sem omissão, sem outras divergências), não uma nota composta.
+- Only completed assessments, grouped by teacher-defined protocol.
+- Duplicate recordings from the same student are deduplicated by SHA-256 in confirmed aggregates, retaining the most recent within the selection.
+- Collective progress uses the same students with at least two distinct assessments; it does not compare classes with different compositions.
+- Accuracy differences are expressed in percentage points: 80% to 90% = +10 pp.
+- The vocabulary table uses confirmed occurrences of observed reading and opportunities for the word in the text.
+- The individual profile contains overlapping dimensions (correct, without omissions, without other discrepancies), not a composite grade.
 
-## Pausas e comportamento
+## Pauses and behavior
 
-O motor registra pausas entre palavras consecutivas com localização MFA válida quando a lacuna é de pelo menos 150 ms. A compatibilidade com pontuação é uma regra exploratória baseada no texto original. Cobertura parcial deve ser indicada. Pausas podem refletir pontuação, respiração, planejamento ou condições da gravação; não são erros por si mesmas. Repetições adjacentes em ASR são candidatos técnicos. Hesitações e autocorreções não são avaliadas de modo confiável, e compreensão não é medida.
+The engine records pauses between consecutive words with valid MFA localization when the gap is at least 150 ms. Punctuation compatibility is an exploratory rule based on original text. Partial coverage must be indicated. Pauses may reflect punctuation, breathing, planning or recording conditions; they are not errors in themselves. Adjacent repetitions in ASR are technical candidates. Hesitations and self-corrections are not reliably assessed, and comprehension is not measured.
 
-## Categorias e sugestões
+## Categories and suggestions
 
-As observações confirmadas de palavras de referência são agrupadas em omissão, possível redução de encontro consonantal (ex.: prato/pato) e outras divergências. A redução é uma hipótese baseada em regra textual, não diagnóstico fonológico. Recorrência exige pelo menos duas gravações distintas para a categoria. Sugestões incluem leitura acompanhada, comparação guiada de palavras e retomada de trechos. Não há LLM gerando essas sugestões.
+Confirmed reference-word observations are grouped into omissions, possible consonant cluster reduction (e.g., Portuguese *prato/pato*) and other discrepancies. Reduction is a hypothesis based on a textual rule, not a phonological diagnosis. Recurrence requires at least two distinct recordings for the category. Suggestions include supported reading, guided word comparison and revisiting passages. No LLM generates these suggestions.
 
-Não use faixas universais de fluência, ranking ou diagnóstico automático. Zero ocorrências significa zero registrado na base, não ausência garantida de dificuldade. Sem dados deve ser representado como indisponível. Avalie a representatividade, contexto e variações linguísticas.
+Do not use universal fluency bands, rankings or automated diagnosis. Zero occurrences means zero recorded in the dataset, not guaranteed absence of difficulty. Missing data must be represented as unavailable. Consider representativeness, context and linguistic variation.

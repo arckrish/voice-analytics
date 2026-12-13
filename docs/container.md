@@ -1,18 +1,18 @@
-# Containerização
+# Containerization
 
-[Voltar ao README](../README.md)
+[Back to README](../README.md)
 
-## Contrato da imagem
+## Image contract
 
 - Base: `registry.access.redhat.com/ubi9/python-314:9.9-1796922603`.
-- Nome: `voice-analytics:5.2`; WORKDIR e HOME herdados da UBI9. Não redefinir WORKDIR.
-- Python 3.11 em `/opt/app-root/venv-311`; MFA em `/opt/conda/envs/voice-mfa` com Python 3.14.
-- Primeiro comando DNF: atualização de segurança. Execução final não root (1001), com teste adicional de UID arbitrário.
-- Porta 8501, dados `/data/voice-analytics`, cache `/data/cache`, MFA `/opt/app-root/mfa`.
+- Name: `voice-analytics:5.2`; inherit WORKDIR and HOME from UBI9. Do not redefine WORKDIR.
+- Python 3.11 at `/opt/app-root/venv-311`; MFA at `/opt/conda/envs/voice-mfa` with Python 3.14.
+- First DNF command: security update. Final execution as non-root (1001), with an additional arbitrary UID test.
+- Port 8501, data `/data/voice-analytics`, cache `/data/cache`, MFA `/opt/app-root/mfa`.
 
-## Dockerfile: blocos de referência
+## Dockerfile: reference blocks
 
-Os blocos a seguir descrevem a configuração acordada; não substituem automaticamente o Dockerfile que já está funcionando no seu repositório. Não foi realizado build desta composição na preparação da documentação.
+The following blocks describe the agreed configuration; they do not automatically replace the working Dockerfile in your repository. This composition was not built during documentation preparation.
 
 ```dockerfile
 FROM registry.access.redhat.com/ubi9/python-314:9.9-1796922603
@@ -29,7 +29,7 @@ RUN dnf install -y python3.11 python3.11-pip python3.11-devel \
     && dnf clean all && rm -rf /var/cache/dnf
 ```
 
-O eSpeak NG não está disponível nos repositórios UBI9 habilitados no build relatado. A alternativa escolhida foi compilar a versão 1.52.0, sem EPEL. Exemplo de bloco (validar opções CMake e dependências contra a versão efetivamente usada):
+ eSpeak NG was unavailable in the enabled UBI9 repositories in the reported build. The chosen alternative was to compile version 1.52.0 without EPEL. Example block (validate CMake options and dependencies against the actual version):
 
 ```dockerfile
 RUN mkdir -p /tmp/espeak-ng \
@@ -45,7 +45,7 @@ RUN mkdir -p /tmp/espeak-ng \
     && rm -rf /tmp/espeak-ng /tmp/espeak-ng.tar.gz
 ```
 
-Para produção, fixe o checksum do tarball e valide a saída fonética. O aplicativo não precisa de reprodução de áudio no servidor.
+For production, pin the tarball checksum and validate phonetic output. The application does not require server-side audio playback.
 
 ```dockerfile
 ENV VIRTUAL_ENV=/opt/app-root/venv-311
@@ -68,7 +68,7 @@ RUN ${CONDA_HOME}/bin/conda create -y -n voice-mfa \
     && ${CONDA_HOME}/bin/conda clean --all -y
 ```
 
-Não é necessário `source activate` entre instruções RUN: `ENV PATH` persiste, e `conda run` seleciona o ambiente MFA por processo. Não atualizar pip/setuptools/wheel sem necessidade. `latest` é conveniência de desenvolvimento; fixe a versão e checksum do Miniforge para builds homologados.
+There is no need to run `source activate` between RUN instructions: `ENV PATH` persists and `conda run` selects the MFA environment per process. Do not upgrade pip/setuptools/wheel unnecessarily. `latest` is a development convenience; pin Miniforge version and checksum for validated builds.
 
 ```dockerfile
 ENV LEIA_AI_PYTHON=/opt/app-root/venv-311/bin/python \
@@ -102,11 +102,11 @@ ENTRYPOINT ["/opt/app-root/venv-311/bin/python", "-m", "streamlit", "run"]
 CMD ["app_product.py"]
 ```
 
-O grupo 0 precisa de acesso de escrita nos diretórios de runtime. Arquivos de modelos criados depois do `chmod` podem exigir ajuste adicional após o download; valide com UID arbitrário. Volumes montados substituem as permissões do diretório da imagem. Evite tornar toda a aplicação gravável sem necessidade.
+Group 0 requires write access to runtime directories. Model files created after `chmod` may require additional permission adjustments after download; validate with an arbitrary UID. Mounted volumes override image directory permissions. Avoid making the entire application writable unnecessarily.
 
-## Wrapper do MFA
+## MFA wrapper
 
-Arquivo `run-mfa.sh` na raiz, se ainda não existir:
+Create `run-mfa.sh` at the repository root if it does not already exist:
 
 ```bash
 #!/usr/bin/env bash
@@ -116,11 +116,11 @@ MFA_ENV="${MFA_ENV:-voice-mfa}"
 exec "${CONDA_HOME}/bin/conda" run --no-capture-output -n "${MFA_ENV}" mfa "$@"
 ```
 
-## Contexto de build
+## Build context
 
-Exclua `.git`, `.venv*`, `__pycache__`, `.env`, `.env.*` (exceto exemplo), `.streamlit/secrets.toml`, `.leia-data/`, `.leia-debug/`, `results/`, `outputs/`, bancos SQLite, gravações, caches, modelos locais e arquivos compactados no `.dockerignore`. Revise exceções para recursos realmente necessários à aplicação; não envie dados de estudantes ao contexto de build.
+Exclude `.git`, `.venv*`, `__pycache__`, `.env`, `.env.*` (except example), `.streamlit/secrets.toml`, `.leia-data/`, `.leia-debug/`, `results/`, `outputs/`, SQLite databases, recordings, caches, local models and archives in `.dockerignore`. Review exceptions for resources actually needed by the application; never send student data into the build context.
 
-## Build e execução
+## Build and execution
 
 ```bash
 podman build -t voice-analytics:5.2 -f Dockerfile .
@@ -133,19 +133,19 @@ podman logs -f voice-analytics
 curl -fsS http://localhost:8501/_stcore/health
 ```
 
-`:Z` é relabel SELinux privado e `:U` ajusta propriedade do volume (pode alterar recursivamente arquivos; não use indiscriminadamente em diretórios pessoais). Em Docker, retire opções específicas do Podman conforme a plataforma. Use backup antes de montar dados existentes. Para executar comandos de diagnóstico sem iniciar Streamlit, use `podman run --rm --entrypoint /bin/bash voice-analytics:5.2 -c 'python --version'`.
+`:Z` applies private SELinux relabeling and `:U` adjusts volume ownership (which can recursively change files; do not use indiscriminately on personal directories). With Docker, remove Podman-specific options as appropriate. Back up existing data before mounting it. To run diagnostic commands without starting Streamlit, use `podman run --rm --entrypoint /bin/bash voice-analytics:5.2 -c 'python --version'`.
 
-## Modelos e persistência
+## Models and persistence
 
-MFA: download no build. Whisper: download sob demanda e cache persistente. Silero VAD e DeepFilterNet: carregamento conforme biblioteca; confirme localização efetiva dos caches. Não monte volume vazio sobre os modelos MFA já incorporados. Para operação offline, prepare e teste todos os modelos antecipadamente.
+MFA: download at build time. Whisper: on-demand download and persistent cache. Silero VAD and DeepFilterNet: loading depends on the library; verify actual cache locations. Do not mount an empty volume over bundled MFA models. For offline operation, prepare and test all models beforehand.
 
-Para recriar sem perder dados: `podman stop voice-analytics`, `podman rm voice-analytics` e repita o comando run com os mesmos volumes. Não remova os volumes. Para backup, pare a aplicação e copie o diretório completo de dados (banco e WAVs juntos).
+To recreate without losing data: `podman stop voice-analytics`, `podman rm voice-analytics`, then repeat the run command with the same volumes. Do not remove volumes. For backups, stop the application and copy the complete data directory (database and WAV files together).
 
-## OpenShift (referência futura)
+## OpenShift (future reference)
 
-Publique a imagem em registry autorizado. Use Deployment com uma réplica inicial, Service 8501, PVC para dados e opcionalmente PVC para cache. Configure startup/readiness/liveness HTTP em `/_stcore/health`; esse endpoint indica servidor ativo, não valida a inferência. Não fixe UID no manifest se a SCC atribuir UID arbitrário. Teste permissões dos PVCs e do MFA; não use SCC privilegiada para contornar problemas. SQLite não é uma estratégia de escala horizontal compartilhada sem avaliação de concorrência.
+Publish the image to an authorized registry. Use a Deployment with one initial replica, Service on 8501, PVC for data and optional PVC for cache. Configure HTTP startup/readiness/liveness probes at `/_stcore/health`; this endpoint indicates server availability, not inference validity. Do not fix the UID in the manifest if the SCC assigns an arbitrary UID. Test PVC and MFA permissions; do not use a privileged SCC to bypass problems. SQLite is not a shared horizontal scaling strategy without concurrency evaluation.
 
-Route de referência (Service deve expor porta 8501):
+Reference Route (Service must expose port 8501):
 
 ```yaml
 apiVersion: route.openshift.io/v1
@@ -163,4 +163,4 @@ spec:
     insecureEdgeTerminationPolicy: Redirect
 ```
 
-TLS deve ser confiável pelo navegador. Edge termina TLS no router; o tráfego interno permanece HTTP. Para requisitos de criptografia interna, avalie reencrypt. O modo local não deve ser publicado para usuários reais antes da implementação de autenticação e autorização. Consulte [segurança](security.md).
+TLS must be trusted by the browser. Edge termination ends TLS at the router; internal traffic remains HTTP. For internal encryption requirements, evaluate reencrypt. Local mode must not be published for real users before authentication and authorization are implemented. See [security](security.md).

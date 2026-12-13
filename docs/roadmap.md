@@ -1,32 +1,32 @@
-# Evolução do projeto
+# Project roadmap
 
-[Voltar ao README](../README.md)
+[Back to README](../README.md)
 
-## Histórico funcional
+## Functional history
 
-| Etapa | Entrega |
+| Stage | Deliverable |
 |---|---|
-| MVP 1.x | Análise acústica, VAD, redução de ruído opcional, visualizações |
-| MVP 2.0/2.0.1 | ASR, comparação de modelos, qualidade temporal |
-| MVP 2.1 | G2P e candidatos fonéticos |
-| MVP 3.0 | Alinhamento forçado MFA e tratamento de vocabulário |
-| MVP 4.0 | Consolidação de evidências e revisão pedagógica |
-| MVP 5.0/5.1 | Produto Streamlit, SQLite, cadastros, revisão, dashboards |
-| MVP 5.2 | Internacionalização e consolidação da interface |
-| Containerização | UBI9, isolamento Python 3.11/MFA 3.14, volumes e execução local |
+| MVP 1.x | Acoustic analysis, VAD, optional noise reduction, visualizations |
+| MVP 2.0/2.0.1 | ASR, model comparison, temporal quality |
+| MVP 2.1 | G2P and phonetic candidates |
+| MVP 3.0 | MFA forced alignment and vocabulary handling |
+| MVP 4.0 | Evidence consolidation and educational review |
+| MVP 5.0/5.1 | Streamlit product, SQLite, record management, review, dashboards |
+| MVP 5.2 | Internationalization and interface consolidation |
+| Containerization | UBI9, Python 3.11/MFA 3.14 isolation, volumes and local execution |
 
-A containerização está em validação incremental; a captura por localhost foi confirmada pelo usuário. Não há certificação de produção ou homologação institucional registrada nesta documentação.
+Containerization is undergoing incremental validation; localhost recording was confirmed by the user. No production certification or institutional acceptance is recorded in this documentation.
 
-## Próxima etapa: prontidão institucional
+## Next stage: institutional readiness
 
-Priorizar autenticação Keycloak/OIDC, autorização por perfil, segregação de dados, trilha de auditoria, retenção e exclusão, backup/restore, testes de segurança, observabilidade e homologação pedagógica. O modo local deve permanecer restrito. Preparar manifests OpenShift e automatizar builds reproduzíveis com CI/CD e análise de vulnerabilidades.
+Prioritize Keycloak/OIDC authentication, role-based authorization, data segregation, audit trails, retention and deletion, backup/restore, security testing, observability and educational validation. Local mode must remain restricted. Prepare OpenShift manifests and automate reproducible builds with CI/CD and vulnerability scanning.
 
-## Evoluções futuras
+## Future developments
 
-- Agentes de apoio ao professor: sugerir atividades, resumir evolução e auxiliar planejamento com evidências revisadas, sempre sujeitos à aprovação humana.
-- Integrações com sistemas de gestão escolar, plataformas de aprendizagem e relatórios institucionais por contratos de API autenticados.
-- Processamento assíncrono e filas para avaliações demoradas, limites de concorrência e eventual serviço MFA independente se houver gargalo comprovado.
-- Persistência multiusuário e banco relacional gerenciado quando os requisitos de escala e concorrência justificarem.
-- Avaliação contínua dos modelos em diferentes condições acústicas e perfis de fala, com monitoramento de qualidade e vieses.
+- Teacher support agents: suggest activities, summarize progress and assist planning using reviewed evidence, always subject to human approval.
+- Integrations with school management systems, learning platforms and institutional reporting through authenticated API contracts.
+- Asynchronous processing and queues for lengthy assessments, concurrency limits and a possible independent MFA service if a bottleneck is demonstrated.
+- Multi-user persistence and a managed relational database when scale and concurrency requirements justify them.
+- Continuous model evaluation across acoustic conditions and speech profiles, with quality and bias monitoring.
 
-Nenhum agente, LLM, integração escolar ou autenticação institucional é apresentado como funcionalidade já entregue. Antes de introduzir IA generativa, estabelecer avaliação de qualidade, limites de acesso, proteção contra vazamento de dados e revisão humana de recomendações.
+No agent, LLM, school integration or institutional authentication is presented as an already delivered feature. Before introducing generative AI, establish quality evaluation, access boundaries, data leakage protection and human review of recommendations.
