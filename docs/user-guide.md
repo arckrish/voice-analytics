@@ -8,7 +8,7 @@ Teachers and educational specialists monitoring oral reading. The system helps o
 
 ## 2. First access
 
-Open http://localhost:8501 locally or the HTTPS URL supplied by your institution. Allow microphone access if recording. The home screen (My dashboard) displays classes, active students, assessments and pending reviews, with shortcuts to assess, review and monitor progress. Experimental mode has no individual login: use only fictional data or an authorized controlled environment.
+Open http://127.0.0.1:8501 locally or the HTTPS URL supplied by your institution. Allow microphone access if recording. The home screen (My dashboard) displays classes, active students, assessments and pending reviews, with shortcuts to assess, review and monitor progress. In OIDC mode, select Sign in and authenticate through Keycloak before accessing the dashboard. The sidebar displays your identity and provides Sign out. Local development mode has no individual login: use only fictional data. Records are scoped to the authenticated identity; records created in local mode are not automatically transferred.
 
 ## 3. Classes
 

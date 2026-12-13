@@ -10,12 +10,18 @@ Voice Analytics transforms a recording of a known reading passage into evidence 
 sequenceDiagram
     actor P as Teacher
     participant UI as Streamlit
+    participant IDP as Keycloak
     participant O as Python 3.11 pipeline
     participant ASR as Whisper
     participant G as eSpeak NG
     participant M as MFA / Python 3.14
     participant E as Educational engine
     participant S as SQLite + WAV
+    opt OIDC mode
+        P->>UI: Sign in
+        UI->>IDP: OIDC authorization via browser
+        IDP-->>UI: Callback and validated identity
+    end
     P->>UI: Select activity and submit WAV
     UI->>O: Audio and reference
     loop small and large-v2
@@ -96,4 +102,4 @@ One container is sufficient at this stage. Two interpreters do not conflict when
 
 ## Persistence and lifecycle
 
-The `classes`, `students`, `activities`, `evaluations` tables maintain relationships and logical owner identity. The database contains JSON reports and reviews; recordings are stored in per-assessment subdirectories. Local identity is shared and is not authentication. Deleting a student or activity with history archives the record; this does not erase personal data. See [security](security.md).
+The `classes`, `students`, `activities`, `evaluations` tables maintain relationships and logical owner identity. The database contains JSON reports and reviews; recordings are stored in per-assessment subdirectories. OIDC ownership uses the issuer and subject pair. Local identity is shared and is not authentication. Keycloak is external; authentication precedes store initialization. Role-based authorization is not yet implemented. Deleting a student or activity with history archives the record; this does not erase personal data. See [security](security.md).

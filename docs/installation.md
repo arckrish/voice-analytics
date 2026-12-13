@@ -41,7 +41,8 @@ Do not indiscriminately upgrade pip, setuptools and wheel. If installation fails
 | onnxruntime | 1.20.1 |
 | faster-whisper | 1.1.1 |
 | ctranslate2 | 4.6.0 |
-| streamlit | >=1.40,<1.46 |
+| streamlit[auth] | >=1.52.2 |
+| Authlib | >=1.3.2 (installed by the auth extra) |
 | pandas | >=2,<3 |
 | plotly | >=5.24,<7 |
 | pyarrow | 19.0.1 |
@@ -104,7 +105,8 @@ LEIA_MFA_G2P_MODEL=portuguese_brazil_mfa
 | `LEIA_DATA_DIR` | Persistence root; local default `.leia-data` |
 | `LEIA_TIMEZONE` | Display time zone; UTC storage |
 | `LEIA_DEFAULT_LANGUAGE` | pt-BR, en-US or es-ES |
-| `LEIA_AUTH_MODE` | Only `local` implemented |
+| `LEIA_AUTH_MODE` | `oidc` (reference default) or `local` (unauthenticated development) |
+| `LEIA_OIDC_ISSUER` | Exact Keycloak realm issuer; required in OIDC mode |
 | `LEIA_AI_PYTHON` | Subprocess interpreter; default `sys.executable` |
 | `LEIA_MFA` | Single executable or wrapper; not a command string with arguments |
 | `LEIA_MFA_DICTIONARY` | MFA dictionary |
@@ -117,10 +119,14 @@ LEIA_MFA_G2P_MODEL=portuguese_brazil_mfa
 
 Existing technical variables retain their names for compatibility. Do not commit `.env`; maintain a secret-free `.env.example`. Prefer absolute paths in containers. The reference pipeline uses CPU int8 and four threads per ASR; these values are in code, not documented environment variables.
 
+## Authentication prerequisites
+
+For OIDC, provision an external Keycloak instance, configure its confidential client, set the issuer and create `.streamlit/secrets.toml` as described in the [README](../README.md#authentication-and-keycloak-configuration). For local development, the `.env` example above explicitly disables authentication; no Keycloak connection is needed. Never use real student data in local mode.
+
 ## Startup
 
 ```bash
 .venv/bin/python -m streamlit run app_product.py --server.address 127.0.0.1 --server.port 8501
 ```
 
-The first assessment may download models and take longer. Check cache, connectivity and disk space. Open http://localhost:8501. For full validation see [testing](testing.md).
+The first assessment may download models and take longer. Check cache, connectivity and disk space. Open http://127.0.0.1:8501. For full validation see [testing](testing.md).

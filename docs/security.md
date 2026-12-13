@@ -4,7 +4,7 @@
 
 ## Current status
 
-`local` mode uses a fixed logical identity shared across sessions. It is not authentication or genuine isolation between teachers. Institutional configuration is not yet implemented; unsupported authentication values fail closed in the reference implementation. Do not publish the application on an open network or use real student data without appropriate institutional controls.
+`local` mode uses a fixed logical identity shared across sessions. It is not authentication or genuine isolation between teachers. OIDC mode uses Keycloak and Streamlit native authentication. The reference implementation validates issuer, subject and token expiration before opening the store; ownership is derived from issuer and subject, not display name. Unsupported authentication values fail closed. All authenticated users currently have the same functional profile; institutional RBAC and class-level delegation are not implemented. Existing local records are not automatically migrated to OIDC owners. Logout clears the current application session and requests provider logout; immediate revocation across other open sessions is not guaranteed. See the [README](../README.md#authentication-and-keycloak-configuration). Do not publish the application on an open network or use real student data without appropriate institutional controls.
 
 ## Data processed
 
@@ -13,7 +13,7 @@ Names, school relationships, texts, voice recordings, transcripts, educational o
 ## Controls required before an institutional pilot
 
 - Define purpose, legal basis, transparency and responsibilities with the institution and data protection officer, considering Brazil's LGPD and the best interests of children and adolescents.
-- Minimize data, restrict access by role and class, implement institutional authentication and effective authorization.
+- Minimize data, restrict access by role and class, validate institutional authentication and implement effective role-based authorization.
 - Use trusted HTTPS, protect PVCs, backups and exported reports; define retention and disposal including copies.
 - Do not include recordings, databases, credentials or identifiable logs in Git, images or registries.
 - Validate dependency and model security, pin versions and checksums, generate an SBOM and scan vulnerabilities before publication.

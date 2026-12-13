@@ -52,6 +52,16 @@ In the container, run `podman exec voice-analytics /opt/app-root/venv-311/bin/py
 | Restart and recreate container | Data preserved in volumes |
 | Arbitrary UID | Startup, recording, MFA and persistence without root |
 
+## Authentication acceptance
+
+- Verify `python -c "import streamlit, authlib"` locally and inside the image.
+- In OIDC mode, confirm unauthenticated users cannot access data pages; test valid and invalid credentials, issuer validation and expiration.
+- Create records with two test identities and verify isolation, including audio and review access. Confirm local records are not automatically visible.
+- Test sidebar logout, provider logout, and subsequent sign-in using the configured post-logout URI. Check other open sessions separately.
+- Repeat login/logout in the container and on the HTTPS Route. Test local mode explicitly with fictional data and without Keycloak.
+
+These are acceptance criteria, not recorded test results.
+
 ## Reading regression
 
 Use known fictional text and authorized test recordings. Include complete reading, omission, substitution, insertion, noise, pauses, repeated words and out-of-dictionary words. Compare decisions with human listening, not an assumed transcription. Record processing time, memory, failures and alignment coverage. Test different ages, accents and acoustic conditions separately before institutional use.
@@ -61,7 +71,7 @@ Use known fictional text and authorized test recordings. Include complete readin
 ```bash
 curl -fsS http://localhost:8501/_stcore/health
 podman logs voice-analytics
-podman run --rm --user 1000670000:0 -p 127.0.0.1:8502:8501 voice-analytics:5.2
+podman run --rm --user 1000670000:0 -e LEIA_AUTH_MODE=local -p 127.0.0.1:8502:8501 voice-analytics:6.0
 ```
 
 The last command tests an arbitrary UID with disposable data; open localhost:8502 and perform a complete assessment. Opening the page alone is insufficient. Remotely, test trusted HTTPS, microphone permission, upload, WebSocket and persistence. For the reference build, record image digest, environment versions and results. This documentation did not execute the current test suite or build.

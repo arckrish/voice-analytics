@@ -75,3 +75,18 @@ podman start voice-analytics
 ```
 
 Protect the backup. To test restoration, create a new volume, import the tar and run an isolated instance on another port. Never import over the only existing copy. Verify records, audio and review; do not restore SQLite alone without WAV files. Cache can be rebuilt but requires model access. Define authorized retention and disposal.
+
+## Authentication troubleshooting
+
+- `StreamlitMissingAuthlibError`: use `streamlit[auth]>=1.52.2` in requirements, rebuild and recreate the container. Check `python -m pip show Authlib` in the actual application interpreter.
+- `httpcore2.ConnectError: All connection attempts failed`: check discovery and advertised token endpoint connectivity from the container, not just the host. For example:
+
+```bash
+podman exec voice-analytics curl -fsS --connect-timeout 5 \
+  https://keycloak.example.com/realms/voice-analytics/.well-known/openid-configuration
+```
+
+- Redirect errors: use exactly the same browser origin and callback URI as configured in Keycloak and Streamlit. For local OIDC use `http://127.0.0.1:8501/oauth2callback`.
+- Logout redirect: the project owner changed Valid post logout redirect URIs to `http://127.0.0.1:8501/*`. Verify provider logout and subsequent sign-in; restrict production redirects to the application origin and necessary paths.
+- Missing records after enabling OIDC: local and authenticated identities have different owners; no automatic migration is performed.
+- TLS errors: install the appropriate trusted CA rather than disabling certificate validation. Never log tokens or secrets.

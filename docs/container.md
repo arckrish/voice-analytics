@@ -5,7 +5,7 @@
 ## Image contract
 
 - Base: `registry.access.redhat.com/ubi9/python-314:9.9-1796922603`.
-- Name: `voice-analytics:5.2`; inherit WORKDIR and HOME from UBI9. Do not redefine WORKDIR.
+- Name: `voice-analytics:6.0`; inherit WORKDIR and HOME from UBI9. Do not redefine WORKDIR.
 - Python 3.11 at `/opt/app-root/venv-311`; MFA at `/opt/conda/envs/voice-mfa` with Python 3.14.
 - First DNF command: security update. Final execution as non-root (1001), with an additional arbitrary UID test.
 - Port 8501, data `/data/voice-analytics`, cache `/data/cache`, MFA `/opt/app-root/mfa`.
@@ -16,7 +16,7 @@ The following blocks describe the agreed configuration; they do not automaticall
 
 ```dockerfile
 FROM registry.access.redhat.com/ubi9/python-314:9.9-1796922603
-LABEL name="voice-analytics" version="5.2"
+LABEL name="voice-analytics" version="6.0"
 ARG MFA_VERSION=3.3.10
 ARG MFA_PYTHON_VERSION=3.14
 ARG ESPEAK_NG_VERSION=1.52.0
@@ -53,6 +53,7 @@ RUN /usr/bin/python3.11 -m venv ${VIRTUAL_ENV}
 ENV PATH="${VIRTUAL_ENV}/bin:${PATH}"
 COPY requirements.txt .
 RUN python -m pip install -r requirements.txt && python -m pip check
+RUN python -c "import streamlit, authlib; print(streamlit.__version__, authlib.__version__)"
 ENV CONDA_HOME=/opt/conda MFA_ROOT_DIR=/opt/app-root/mfa
 RUN if [ "${MINIFORGE_VERSION}" = latest ]; then \
       URL=https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh; \
@@ -77,13 +78,16 @@ ENV LEIA_AI_PYTHON=/opt/app-root/venv-311/bin/python \
     LEIA_MFA_MODEL=portuguese_mfa \
     LEIA_MFA_G2P_MODEL=portuguese_brazil_mfa \
     LEIA_DATA_DIR=/data/voice-analytics \
-    LEIA_TIMEZONE=America/Maceio LEIA_DEFAULT_LANGUAGE=pt-BR LEIA_AUTH_MODE=local \
+    LEIA_TIMEZONE=America/Maceio LEIA_DEFAULT_LANGUAGE=pt-BR LEIA_AUTH_MODE=oidc \
     XDG_CACHE_HOME=/data/cache HF_HOME=/data/cache/huggingface \
     TORCH_HOME=/data/cache/torch MPLCONFIGDIR=/data/cache/matplotlib \
     PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1 \
     STREAMLIT_SERVER_ADDRESS=0.0.0.0 STREAMLIT_SERVER_PORT=8501 \
     STREAMLIT_SERVER_HEADLESS=true STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
 COPY --chown=1001:0 . .
+RUN mkdir -p /opt/app-root/src/.streamlit \
+    && chown 1001:0 /opt/app-root/src/.streamlit \
+    && chmod g=u /opt/app-root/src/.streamlit
 RUN chmod +x run-mfa.sh \
     && mkdir -p "$MFA_ROOT_DIR" /data/voice-analytics /data/cache \
     && chown -R 1001:0 "$MFA_ROOT_DIR" /data \
@@ -123,17 +127,35 @@ Exclude `.git`, `.venv*`, `__pycache__`, `.env`, `.env.*` (except example), `.st
 ## Build and execution
 
 ```bash
-podman build -t voice-analytics:5.2 -f Dockerfile .
+podman build -t voice-analytics:6.0 -f Dockerfile .
 podman volume create voice-analytics-data
 podman volume create voice-analytics-cache
 podman run -d --name voice-analytics -p 127.0.0.1:8501:8501 \
+  -e LEIA_AUTH_MODE=local \
   -v voice-analytics-data:/data/voice-analytics:Z,U \
-  -v voice-analytics-cache:/data/cache:Z,U voice-analytics:5.2
+  -v voice-analytics-cache:/data/cache:Z,U voice-analytics:6.0
 podman logs -f voice-analytics
 curl -fsS http://localhost:8501/_stcore/health
 ```
 
-`:Z` applies private SELinux relabeling and `:U` adjusts volume ownership (which can recursively change files; do not use indiscriminately on personal directories). With Docker, remove Podman-specific options as appropriate. Back up existing data before mounting it. To run diagnostic commands without starting Streamlit, use `podman run --rm --entrypoint /bin/bash voice-analytics:5.2 -c 'python --version'`.
+`:Z` applies private SELinux relabeling and `:U` adjusts volume ownership (which can recursively change files; do not use indiscriminately on personal directories). With Docker, remove Podman-specific options as appropriate. Back up existing data before mounting it. To run diagnostic commands without starting Streamlit, use `podman run --rm --entrypoint /bin/bash voice-analytics:6.0 -c 'python --version'`.
+
+## OIDC execution with Podman
+
+Configure the Keycloak client and `.streamlit/secrets.toml` using the [README](../README.md#authentication-and-keycloak-configuration). Use `127.0.0.1:8501` in the browser. Create a Podman secret and run with the same persistent volumes (stop/remove the previous container first):
+
+```bash
+podman secret create voice-analytics-oidc .streamlit/secrets.toml
+podman run -d --name voice-analytics \
+  -p 127.0.0.1:8501:8501 \
+  -e LEIA_AUTH_MODE=oidc \
+  -e LEIA_OIDC_ISSUER=https://keycloak.example.com/realms/voice-analytics \
+  --secret voice-analytics-oidc,type=mount,target=/opt/app-root/src/.streamlit/secrets.toml,uid=1001,gid=0,mode=0400 \
+  -v voice-analytics-data:/data/voice-analytics:Z,U \
+  -v voice-analytics-cache:/data/cache:Z,U voice-analytics:6.0
+```
+
+Replace the issuer placeholder. Avoid passing host-specific MFA paths through a local `.env` file. Recreate the container after changing its secret. The image defaults to OIDC; the earlier build/run example explicitly selects local mode. Keycloak must be reachable from the browser and the container. Container loopback is not host loopback; use a shared resolvable hostname. On Linux, `--network=host` (without `-p`) can diagnose host-loopback connectivity, but reduces isolation; bind Streamlit to loopback for that test. See [troubleshooting](troubleshooting.md).
 
 ## Models and persistence
 
@@ -163,4 +185,33 @@ spec:
     insecureEdgeTerminationPolicy: Redirect
 ```
 
-TLS must be trusted by the browser. Edge termination ends TLS at the router; internal traffic remains HTTP. For internal encryption requirements, evaluate reencrypt. Local mode must not be published for real users before authentication and authorization are implemented. See [security](security.md).
+TLS must be trusted by the browser. Edge termination ends TLS at the router; internal traffic remains HTTP. For internal encryption requirements, evaluate reencrypt. Use OIDC for authenticated deployments; local mode must not be published for real users. Configure the application HTTPS Route as the client root/home URL and web origin; use its `/oauth2callback` as the valid redirect URI and restrict post-logout redirects to the application origin (for example `https://voice-analytics.apps.example.com/*`, narrowed to exact paths where possible). Set the matching `redirect_uri` in `secrets.toml`, and set `LEIA_OIDC_ISSUER` to the externally advertised Keycloak realm issuer.
+
+```bash
+oc create secret generic voice-analytics-oidc \
+  --from-file=secrets.toml=.streamlit/secrets.toml
+```
+
+Deployment pod-spec fragment (merge into the existing Deployment; replace the issuer):
+
+```yaml
+containers:
+  - name: voice-analytics
+    env:
+      - name: LEIA_AUTH_MODE
+        value: oidc
+      - name: LEIA_OIDC_ISSUER
+        value: https://keycloak.apps.example.com/realms/voice-analytics
+    volumeMounts:
+      - name: oidc-secret
+        mountPath: /opt/app-root/src/.streamlit/secrets.toml
+        subPath: secrets.toml
+        readOnly: true
+volumes:
+  - name: oidc-secret
+    secret:
+      secretName: voice-analytics-oidc
+      defaultMode: 0444
+```
+
+Validate secret readability under the assigned UID and restrict pod access. Restart pods after secret changes (subPath mounts do not receive live updates). Trust the Keycloak CA in the container and Python HTTP client; never disable TLS verification. Institutional role-based authorization remains pending. See [security](security.md).

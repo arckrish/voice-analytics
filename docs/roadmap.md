@@ -13,13 +13,14 @@
 | MVP 4.0 | Evidence consolidation and educational review |
 | MVP 5.0/5.1 | Streamlit product, SQLite, record management, review, dashboards |
 | MVP 5.2 | Internationalization and interface consolidation |
+| MVP 6.0 | Keycloak/OIDC login, logout and identity-scoped persistence |
 | Containerization | UBI9, Python 3.11/MFA 3.14 isolation, volumes and local execution |
 
 Containerization is undergoing incremental validation; localhost recording was confirmed by the user. No production certification or institutional acceptance is recorded in this documentation.
 
 ## Next stage: institutional readiness
 
-Prioritize Keycloak/OIDC authentication, role-based authorization, data segregation, audit trails, retention and deletion, backup/restore, security testing, observability and educational validation. Local mode must remain restricted. Prepare OpenShift manifests and automate reproducible builds with CI/CD and vulnerability scanning.
+Validate Keycloak/OIDC authentication and prioritize role-based authorization, institutional data segregation, audit trails, retention and deletion, backup/restore, security testing, observability and educational validation. Local mode must remain restricted. Prepare OpenShift manifests and automate reproducible builds with CI/CD and vulnerability scanning.
 
 ## Future developments
 
@@ -29,4 +30,4 @@ Prioritize Keycloak/OIDC authentication, role-based authorization, data segregat
 - Multi-user persistence and a managed relational database when scale and concurrency requirements justify them.
 - Continuous model evaluation across acoustic conditions and speech profiles, with quality and bias monitoring.
 
-No agent, LLM, school integration or institutional authentication is presented as an already delivered feature. Before introducing generative AI, establish quality evaluation, access boundaries, data leakage protection and human review of recommendations.
+No agent, LLM or school integration is presented as an already delivered feature. OIDC integration is documented, but institutional acceptance and RBAC remain pending. Before introducing generative AI, establish quality evaluation, access boundaries, data leakage protection and human review of recommendations.
