@@ -22,7 +22,7 @@ def render():
         if st.button(
             tr("auth.sign_in"),
             type="primary",
-            use_container_width=True,
+            width='stretch',
             key="oidc-login"
         ):
             login()

@@ -15,7 +15,7 @@ def chart(fig, title, key, ytitle=None):
     fig.update_layout(title=title, template='plotly_white', height=fig.layout.height or 340,
         margin=dict(l=40,r=25,t=65,b=55), xaxis=dict(tickangle=0),
         yaxis_title=ytitle, font=dict(color='#12345b'))
-    st.plotly_chart(fig, use_container_width=True, key=key)
+    st.plotly_chart(fig, width='stretch', key=key)
 
 
 def actions(items):

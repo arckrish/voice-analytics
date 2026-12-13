@@ -13,7 +13,7 @@ def menu(db, principal):
         for page,title in items: 
             st.sidebar.button(
                 title,
-                key='nav-'+page,use_container_width=True,type='primary' if st.session_state.page==page else 'secondary',
+                key='nav-'+page,width='stretch',type='primary' if st.session_state.page==page else 'secondary',
                 on_click=go,
                 args=(page,)
             )
@@ -28,7 +28,7 @@ def menu(db, principal):
         st.sidebar.button(
             tr("auth.sign_out"),
             key="oidc-logout",
-            use_container_width=True,
+            width='stretch',
             on_click=logout
         )
 

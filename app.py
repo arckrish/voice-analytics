@@ -47,7 +47,7 @@ with tabs[0]:
     st.write(r['difficulty_patterns'])
 with tabs[1]:
     name=st.selectbox('Modelo',list(r['models'])); m=r['models'][name]; st.write(m['text'])
-    st.dataframe(m['operations'],hide_index=True,use_container_width=True)
+    st.dataframe(m['operations'],hide_index=True,width='stretch')
     if m['words']:
         i=st.selectbox('Ouvir palavra reconhecida',range(len(m['words'])),format_func=lambda i:f"{i+1}. {m['words'][i]['label']}")
         w=m['words'][i]; play([max(0,w['start']-.2),min(r['duration_seconds'],w['end']+.2)])
@@ -59,7 +59,7 @@ with tabs[2]:
             v=m[k]; col.metric(label,f'{v:.1f}' if v is not None else 'Não avaliado')
     fig=go.Figure(); ws=r['models']['large-v2']['words']
     for w in ws: fig.add_trace(go.Bar(x=[w['end']-w['start']],base=[w['start']],y=['Leitura'],orientation='h',name=w['label'],hovertemplate=w['label']+'<extra></extra>'))
-    fig.update_layout(barmode='overlay',xaxis_title='Tempo (s)',height=250); st.plotly_chart(fig,use_container_width=True)
+    fig.update_layout(barmode='overlay',xaxis_title='Tempo (s)',height=250); st.plotly_chart(fig,width='stretch')
     for p in r['pauses']: st.write(f"Após **{p['after']}**: {p['seconds']*1000:.0f} ms — "+('compatível com pontuação' if p['punctuation_compatible'] else 'contexto a revisar'))
     st.caption('Estimativas exploratórias; não equivalem a uma avaliação padronizada de fluência.')
     st.write(r['behavior_limit']); st.write(r['behavior_candidates'] or 'Nenhuma repetição adjacente encontrada na transcrição (não prova ausência).')

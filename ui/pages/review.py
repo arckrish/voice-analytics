@@ -39,7 +39,7 @@ def render(db):
         for i,col in enumerate(st.columns(6),start):
             if i>=len(tokens): break
             wordkey=f'word-{i}'; state=d.get(wordkey,{}).get('status','pending'); symbol={'correct':'✓','divergence':'!','uncertain':'?','pending':'⚑' if wordkey in flags else '○'}[state]
-            col.button(f'{symbol} {tokens[i]}',key=eid+'-btn-'+wordkey,type='primary' if st.session_state[selection]==wordkey else 'secondary',on_click=lambda k=wordkey:st.session_state.update({selection:k}),use_container_width=True)
+            col.button(f'{symbol} {tokens[i]}',key=eid+'-btn-'+wordkey,type='primary' if st.session_state[selection]==wordkey else 'secondary',on_click=lambda k=wordkey:st.session_state.update({selection:k}),width='stretch')
     for extra in [x for x in keys if not x.startswith('word-')]:
         st.button(tr('ui.possivel_palavra_adicional.d8fbec8a')+options[d.get(extra,{}).get('status','pending')],key=eid+extra,on_click=lambda k=extra:st.session_state.update({selection:k}))
     k=st.session_state[selection]
@@ -58,9 +58,9 @@ def render(db):
         except ValueError as exc: st.error(error_message(exc))
     st.caption(tr('ui.decisao_atual')+options[old.get('status','pending')])
     c1,c2,c3=st.columns(3)
-    if c1.button(tr('ui.sem_divergencia.b9eaced0'),key=eid+k+'ok',use_container_width=True): commit('correct')
-    if c2.button(tr('ui.nao_consegui_identificar'),key=eid+k+'uncertain',use_container_width=True): commit('uncertain')
-    if c3.button(tr('ui.voltar_para_pendente'),key=eid+k+'pending',use_container_width=True): commit('pending')
+    if c1.button(tr('ui.sem_divergencia.b9eaced0'),key=eid+k+'ok',width='stretch'): commit('correct')
+    if c2.button(tr('ui.nao_consegui_identificar'),key=eid+k+'uncertain',width='stretch'): commit('uncertain')
+    if c3.button(tr('ui.voltar_para_pendente'),key=eid+k+'pending',width='stretch'): commit('pending')
     with st.expander(tr('ui.registrar_divergencia'),expanded=old.get('status')=='divergence'):
         with st.form(eid+k+'divergence'):
             omitted=st.checkbox(tr('ui.palavra_omitida'),value=old.get('observed')=='[omissão]', key='i18n-review-65-20-'+eid+k)
