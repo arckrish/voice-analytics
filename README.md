@@ -90,7 +90,7 @@ Set `.env` (replace the example Keycloak hostname with the actual issuer):
 
 ```dotenv
 LEIA_AUTH_MODE=oidc
-LEIA_OIDC_ISSUER=https://keycloak.example.com/realms/voice-analytics
+LEIA_OIDC_ISSUER=https://<keycloak.example.com>/realms/voice-analytics
 ```
 
 Create `.streamlit/secrets.toml`:
@@ -101,7 +101,7 @@ redirect_uri = "http://127.0.0.1:8501/oauth2callback"
 cookie_secret = "REPLACE_WITH_RANDOM_SECRET"
 client_id = "voice-analytics"
 client_secret = "REPLACE_WITH_KEYCLOAK_CLIENT_SECRET"
-server_metadata_url = "https://keycloak.example.com/realms/voice-analytics/.well-known/openid-configuration"
+server_metadata_url = "https://<keycloak.example.com>/realms/voice-analytics/.well-known/openid-configuration"
 client_kwargs = { scope = "openid profile email", prompt = "login" }
 ```
 
@@ -146,6 +146,10 @@ podman logs -f voice-analytics
 ```
 
 The command above explicitly selects unauthenticated local development. For OIDC, use the secret-mounted command in [containerization](docs/container.md).
+
+> [!NOTE]
+> 
+> If you want to run using OIDC don't forget to change the port mapping for `--network=host` or create a separate network for this architecture.
 
 Open http://127.0.0.1:8501, **not** http://0.0.0.0:8501. `0.0.0.0` is the server bind address, not a secure browser context for microphone capture. For remote access, use trusted HTTPS or an SSH tunnel. Do not expose local mode publicly.
 
