@@ -36,9 +36,10 @@ ENV LEIA_AI_PYTHON=/opt/app-root/venv-311/bin/python \
     LEIA_MFA_MODEL=portuguese_mfa \
     LEIA_MFA_G2P_MODEL=portuguese_brazil_mfa \
     LEIA_DATA_DIR=/data/voice-analytics \
-    LEIA_TIMEZONE=America/Maceio \
+    LEIA_TIMEZONE=America/Sao_Paulo \
     LEIA_DEFAULT_LANGUAGE=pt-BR \
-    LEIA_AUTH_MODE=oidc
+    LEIA_AUTH_MODE=oidc \
+    LEIA_OIDC_ISSUER=http://127.0.0.1:8080/realms/voice-analytics
 
 # ---------------------------------------------------------
 # AI model caches
@@ -134,9 +135,6 @@ RUN mkdir -p \
 # Voice Analytics Python 3.11 environment
 # ---------------------------------------------------------
 
-# RUN /usr/bin/python3.11 -m venv ${VIRTUAL_ENV} \
-#     && ${VIRTUAL_ENV}/bin/python -m pip install \
-#         --upgrade pip setuptools wheel
 RUN /usr/bin/python3.11 -m venv ${VIRTUAL_ENV}
 
 COPY requirements.txt .
@@ -196,6 +194,10 @@ RUN chown -R 1001:0 \
         ${VIRTUAL_ENV} \
         ${CONDA_HOME}
 
+RUN mkdir -p /opt/app-root/src/.streamlit \
+    && chown -R 1001:0 /opt/app-root/src/.streamlit \
+    && chmod -R g=u /opt/app-root/src/.streamlit
+
 # ---------------------------------------------------------
 # Non-root execution
 # ---------------------------------------------------------
@@ -241,6 +243,6 @@ HEALTHCHECK --interval=30s \
 # Application startup
 # ---------------------------------------------------------
 
-ENTRYPOINT ["/opt/app-root/venv-311/bin/python", "-m", "streamlit", "run"]
+ENTRYPOINT ["/opt/app-root/venv-311/bin/python", "-m", "streamlit", "run", "--logger.level", "INFO", "--server.port", "8501"]
 
 CMD ["app_product.py"]
